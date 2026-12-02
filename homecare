@@ -1,0 +1,3362 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>AI 시니어 홈케어 - 카메라·스켈레톤 비교 분석</title>
+    <style>
+        :root {
+            --bg-outer: #eef2f6;
+            --bg-frame: #ffffff;
+            --bg-dark: #090d16;
+            --bg-card-dark: #111827;
+            --teal-950: #042f2e;
+            --teal-900: #115e59;
+            --teal-800: #0f766e;
+            --teal-700: #0d9488;
+            --teal-100: #ccfbf1;
+            --teal-50: #f0fdfa;
+            --emerald-500: #10b981;
+            --emerald-400: #34d399;
+            --emerald-300: #6ee7b7;
+            --rose-500: #f43f5e;
+            --amber-500: #f59e0b;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+            background: #090d16;
+            color: var(--slate-900);
+            overflow: hidden;
+        }
+
+        button, input, select {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        button {
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        button:active { transform: scale(0.985); }
+
+        .hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        .app-shell-wrap {
+            width: 100vw;
+            height: 100dvh;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .phone-frame {
+            width: 100%;
+            height: 100dvh;
+            max-width: 100%;
+            background-color: var(--bg-frame);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (min-width: 768px) {
+            .app-shell-wrap {
+                background: radial-gradient(circle at top, #e6f4f1 0%, var(--bg-outer) 65%);
+                padding: 14px;
+                align-items: center;
+            }
+            .phone-frame {
+                max-width: 520px;
+                height: 94dvh;
+                max-height: 920px;
+                border-radius: 30px;
+                border: 1px solid rgba(15, 23, 42, 0.08);
+                box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+            }
+        }
+
+        .top-header {
+            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            color: #ffffff;
+            padding: calc(11px + env(safe-area-inset-top, 0px)) 14px 11px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .top-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background-color: var(--emerald-300);
+            box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.25);
+            flex-shrink: 0;
+        }
+
+        .status-dot.danger {
+            background-color: var(--rose-500);
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+        }
+
+        .header-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-btn {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .header-btn.accent {
+            background-color: #ffffff;
+            border-color: #ffffff;
+            color: var(--teal-900);
+            font-weight: 800;
+        }
+
+        .header-btn.safe {
+            background-color: rgba(244, 63, 94, 0.18);
+            border-color: rgba(254, 205, 211, 0.5);
+            color: #ffe4e6;
+        }
+
+        .step-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 14px 14px 16px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #f5fbf9 0%, #f8fafc 42%, #ffffff 100%);
+            gap: 11px;
+        }
+
+        .stepper-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .stepper-seg {
+            height: 5px;
+            border-radius: 999px;
+            background-color: var(--slate-200);
+        }
+
+        .stepper-seg.active {
+            background: linear-gradient(90deg, var(--teal-700), var(--emerald-500));
+        }
+
+        .step-badge {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--teal-800);
+            background-color: var(--teal-100);
+            padding: 4px 10px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        .step-heading {
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--slate-900);
+            margin: 6px 0 3px 0;
+            line-height: 1.28;
+            letter-spacing: -0.02em;
+        }
+
+        .step-desc {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--slate-600);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .camera-box {
+            position: relative;
+            width: 100%;
+            height: 36dvh;
+            min-height: 230px;
+            max-height: 360px;
+            background: linear-gradient(160deg, #0b1320 0%, #10202b 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(13, 148, 136, 0.32);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-box.fullscreen-cam {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            max-height: none !important;
+            min-height: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+            z-index: 80 !important;
+            background: #000000 !important;
+        }
+
+        .camera-box video,
+        .camera-box canvas,
+        .camera-box img.preview-snap {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .camera-box video { z-index: 1; pointer-events: none; }
+        .camera-box video.playable { pointer-events: auto; }
+        .camera-box img.preview-snap { z-index: 1; pointer-events: none; }
+        .camera-box canvas { z-index: 3; pointer-events: none; }
+
+        .camera-placeholder {
+            position: relative;
+            z-index: 2;
+            padding: 18px;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .overlay-tag {
+            position: absolute;
+            top: calc(10px + env(safe-area-inset-top, 0px));
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 10px;
+            border-radius: 999px;
+            z-index: 25;
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            color: var(--emerald-300);
+            border: 1px solid rgba(110, 231, 183, 0.35);
+        }
+
+        .overlay-tag.left {
+            left: 10px;
+            pointer-events: none;
+            max-width: 50%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .overlay-tag.left.recording {
+            color: #fecdd3;
+            border-color: rgba(244, 63, 94, 0.75);
+            background-color: rgba(127, 29, 29, 0.88);
+        }
+
+        .cam-btn-stack {
+            position: absolute;
+            top: calc(10px + env(safe-area-inset-top, 0px));
+            right: 10px;
+            z-index: 26;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .cam-pill-btn {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 10px;
+            border-radius: 999px;
+            color: #ffffff;
+            background-color: rgba(15, 118, 110, 0.94);
+            border: 1px solid rgba(204, 251, 241, 0.5);
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+        }
+
+        .cam-pill-btn.secondary {
+            background-color: rgba(15, 23, 42, 0.85);
+            border-color: rgba(148, 163, 184, 0.45);
+            color: #e2e8f0;
+        }
+
+        .cam-pill-btn.active-toggle {
+            background-color: rgba(16, 185, 129, 0.92);
+            border-color: rgba(167, 243, 208, 0.8);
+            color: #022c22;
+        }
+
+        .card-box {
+            background-color: #ffffff;
+            border: 1px solid #e6edf3;
+            border-radius: 18px;
+            padding: 12px 13px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .room-chip-btn {
+            padding: 9px 4px;
+            border-radius: 13px;
+            border: 1.5px solid var(--slate-200);
+            background-color: #ffffff;
+            color: var(--slate-800);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .room-chip-btn.active {
+            border-color: var(--teal-700);
+            background-color: var(--teal-50);
+            color: var(--teal-950);
+        }
+
+        .room-chip-sub {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--slate-500);
+        }
+
+        .room-chip-sub.done { color: #059669; }
+
+        .room-thumb-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .room-thumb-card {
+            border-radius: 11px;
+            border: 1px solid var(--slate-200);
+            background-color: var(--slate-50);
+            overflow: hidden;
+            text-align: center;
+            padding: 0;
+        }
+
+        .room-thumb-card img {
+            width: 100%;
+            height: 46px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .room-thumb-empty {
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            color: var(--slate-500);
+            font-weight: 700;
+        }
+
+        .room-thumb-label {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 2px;
+            color: var(--slate-700);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.22);
+        }
+
+        .btn-primary.emerald {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 18px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-primary.danger {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+        }
+
+        .btn-secondary {
+            padding: 12px 12px;
+            border-radius: 15px;
+            border: 1px solid var(--slate-200);
+            background-color: var(--slate-100);
+            color: var(--slate-800);
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 4px;
+        }
+
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .field-label { display: block; font-size: 12px; font-weight: 800; color: var(--slate-700); margin-bottom: 4px; }
+        .field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--slate-200);
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 0;
+            border-top: 1px solid var(--slate-100);
+        }
+        .toggle-row:first-child { border-top: none; padding-top: 0; }
+
+        .toggle-btn {
+            padding: 7px 14px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--teal-700);
+            background-color: var(--teal-700);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .toggle-btn.off { background-color: var(--slate-200); border-color: var(--slate-300); color: var(--slate-600); }
+
+        .monitor-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .monitor-top-bar {
+            background-color: var(--bg-card-dark);
+            border-bottom: 1px solid var(--slate-800);
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .dock-privacy-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+        .pill-btn {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 9px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+        }
+
+        .pill-btn.docked { background-color: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.55); color: var(--emerald-300); }
+        .pill-btn.undocked { background-color: rgba(245, 158, 11, 0.18); border-color: rgba(251, 191, 36, 0.55); color: #fcd34d; }
+        .pill-btn.privacy { background-color: rgba(15, 118, 110, 0.3); border-color: rgba(94, 234, 212, 0.45); color: var(--teal-100); pointer-events: none; }
+
+        .sub-tab-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            background-color: var(--bg-dark);
+            padding: 4px;
+            border-radius: 13px;
+            border: 1px solid var(--slate-800);
+        }
+
+        .sub-tab-btn {
+            padding: 8px 6px;
+            border-radius: 9px;
+            border: none;
+            background-color: transparent;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .sub-tab-btn.active { background-color: var(--teal-700); color: #ffffff; }
+
+        .monitor-body { flex: 1; display: flex; flex-direction: column; padding: 10px 12px; gap: 8px; overflow-y: auto; }
+
+        .monitor-room-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .mon-room-btn {
+            padding: 7px 4px;
+            border-radius: 10px;
+            border: 1px solid var(--slate-700);
+            background-color: var(--bg-card-dark);
+            color: #cbd5e1;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .mon-room-btn.active {
+            border-color: var(--emerald-400);
+            background-color: rgba(16, 185, 129, 0.18);
+            color: #ffffff;
+        }
+
+        .coord-bar {
+            position: absolute;
+            bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+            left: 8px;
+            right: 8px;
+            z-index: 25;
+            pointer-events: none;
+            background-color: rgba(9, 13, 22, 0.86);
+            border: 1px solid var(--slate-700);
+            border-radius: 12px;
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--emerald-300);
+        }
+
+        .compare-strip {
+            background-color: var(--bg-card-dark);
+            border: 1px solid var(--slate-700);
+            border-radius: 15px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .compare-strip.warn {
+            border-color: var(--amber-500);
+            background-color: rgba(120, 53, 15, 0.25);
+        }
+
+        .compare-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .compare-metric-box {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--slate-800);
+            border-radius: 10px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .compare-metric-val {
+            font-size: 13.5px;
+            font-weight: 900;
+            color: var(--emerald-300);
+        }
+
+        .compare-metric-lbl {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .phone-step-card {
+            background: linear-gradient(135deg, #132238 0%, #0f292e 100%);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 15px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mini-action-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(110, 231, 183, 0.45);
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #d1fae5;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .log-card {
+            flex: 1;
+            min-height: 90px;
+            background-color: var(--bg-card-dark);
+            border: 1px solid var(--slate-800);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .log-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 11.5px;
+            font-family: monospace;
+            margin-top: 6px;
+        }
+
+        .log-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); padding-bottom: 4px; }
+
+        .report-tab-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            padding: 14px;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .stat-pill-box { background-color: var(--slate-100); border-radius: 14px; padding: 10px 8px; text-align: center; }
+        .stat-val { font-size: 15px; font-weight: 900; color: var(--teal-900); }
+        .stat-lbl { font-size: 11px; font-weight: 700; color: var(--slate-600); margin-top: 2px; }
+
+        .bar-row { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+        .bar-track { width: 100%; height: 10px; background-color: var(--slate-200); border-radius: 9999px; overflow: hidden; }
+        .bar-fill { height: 100%; background-color: var(--teal-700); border-radius: 9999px; }
+
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            margin-top: 6px;
+        }
+
+        .comp-table th, .comp-table td {
+            border-bottom: 1px solid var(--slate-200);
+            padding: 6px 4px;
+            text-align: center;
+        }
+
+        .comp-table th {
+            background-color: var(--slate-100);
+            font-weight: 800;
+            color: var(--slate-700);
+        }
+
+        .chat-tab-body { flex: 1; display: flex; flex-direction: column; background-color: var(--slate-50); color: var(--slate-900); overflow: hidden; }
+        .chat-stream { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .bubble-row-ai { display: flex; align-items: flex-start; gap: 8px; }
+        .ai-avatar { width: 36px; height: 36px; border-radius: 12px; background-color: var(--teal-800); color: #ffffff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .bubble-ai { background-color: #ffffff; border: 1px solid var(--slate-200); border-radius: 18px; border-top-left-radius: 4px; padding: 12px 14px; max-width: 85%; font-size: 15px; font-weight: 700; line-height: 1.5; }
+        .bubble-row-user { display: flex; justify-content: flex-end; }
+        .bubble-user { background-color: var(--teal-700); color: #ffffff; border-radius: 18px; border-top-right-radius: 4px; padding: 11px 14px; max-width: 82%; font-size: 15px; font-weight: 700; }
+        .chat-footer { background-color: #ffffff; border-top: 1px solid var(--slate-200); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .quick-chip-row { display: flex; gap: 6px; overflow-x: auto; }
+        .quick-chip { flex-shrink: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--teal-700); background-color: var(--teal-100); color: var(--teal-950); font-size: 13px; font-weight: 800; }
+
+        .overlay-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            background-color: rgba(15, 23, 42, 0.94);
+            color: #ffffff;
+            pointer-events: auto;
+        }
+        .overlay-modal.fall-theme { background-color: rgba(127, 29, 29, 0.96); }
+        .card-modal-box { background-color: #ffffff; color: var(--slate-900); border-radius: 24px; padding: 20px; width: 100%; max-width: 440px; margin: auto; }
+
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            pointer-events: none;
+            background-color: var(--slate-900);
+            color: #ffffff;
+            border: 1px solid var(--emerald-400);
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 800;
+            max-width: 90%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell-wrap">
+        <main class="phone-frame" id="appRoot">
+            <header class="top-header">
+                <div class="top-header-row">
+                    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <span id="headerStatusDot" class="status-dot"></span>
+                        <span id="headerTitle" class="header-title">카메라·스켈레톤 세팅 · 1/3</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <button type="button" id="topWeeklyBtn" class="header-btn accent">비교 데이터</button>
+                        <button type="button" id="reconfigureBtn" class="header-btn hidden">재설정</button>
+                        <button type="button" id="topRecoveryBtn" class="header-btn safe">복구</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1단계: 실내 공간 촬영 등록 -->
+            <section id="step1Screen" class="step-screen">
+                <div class="stepper-bar">
+                    <div class="stepper-seg active"></div>
+                    <div class="stepper-seg"></div>
+                    <div class="stepper-seg"></div>
+                </div>
+
+                <div>
+                    <span class="step-badge">STEP 01 · 실내 촬영 및 스켈레톤 연동</span>
+                    <h1 class="step-heading">거실 · 침실 · 화장실 등<br>실내를 카메라로 촬영해 등록하세요</h1>
+                    <p class="step-desc">실시간 카메라 또는 촬영본을 연결하고, 전체화면 버튼으로 핸드폰 전체 화면에서 실내를 확인할 수 있습니다.</p>
+                </div>
+
+                <div id="setupCameraBox" class="camera-box">
+                    <video id="setupVideo" autoplay playsinline muted class="hidden"></video>
+                    <img id="setupSnapshotPreview" class="preview-snap hidden" alt="촬영된 실내 미리보기">
+                    <canvas id="setupSkeletonCanvas"></canvas>
+                    <div id="setupPlaceholder" class="camera-placeholder">
+                        <strong>[카메라 켜기]</strong>로 실내를 비추거나<br><strong>[기본카메라/파일 촬영]</strong>으로 촬영본을 등록하세요.
+                    </div>
+                    <div id="camSourceBadge" class="overlay-tag left">선택 구역: 거실</div>
+                    <div class="cam-btn-stack">
+                        <button type="button" id="btnSetupCamToggle" class="cam-pill-btn">카메라 켜기</button>
+                        <button type="button" id="btnSetupFlipCam" class="cam-pill-btn secondary hidden">전면/후면</button>
+                        <button type="button" id="btnSetupFullscreen" class="cam-pill-btn secondary">전체화면</button>
+                    </div>
+                </div>
+
+                <input id="setupFileInput" type="file" accept="image/*,video/*" class="hidden">
+
+                <div class="room-grid">
+                    <button type="button" id="roomSelectLiving" class="room-chip-btn active">
+                        <span>거실</span><span id="roomStatusLiving" class="room-chip-sub">미촬영</span>
+                    </button>
+                    <button type="button" id="roomSelectBedroom" class="room-chip-btn">
+                        <span>침실</span><span id="roomStatusBedroom" class="room-chip-sub">미촬영</span>
+                    </button>
+                    <button type="button" id="roomSelectBathroom" class="room-chip-btn">
+                        <span>화장실</span><span id="roomStatusBathroom" class="room-chip-sub">미촬영</span>
+                    </button>
+                    <button type="button" id="roomSelectKitchen" class="room-chip-btn">
+                        <span>현관·주방</span><span id="roomStatusKitchen" class="room-chip-sub">미촬영</span>
+                    </button>
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:13px; font-weight:800; color:var(--slate-900);">촬영된 실내 공간 확인</span>
+                        <span id="roomCountBadge" style="font-size:11.5px; font-weight:800; color:var(--teal-800);">0/4 구역 촬영됨</span>
+                    </div>
+                    <div id="roomThumbStrip" class="room-thumb-strip"></div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" id="btnCaptureRoom" class="btn-primary">현재 구역 촬영 저장</button>
+                    <button type="button" id="btnUploadRoomFile" class="btn-secondary">기본카메라/파일 촬영</button>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" id="btnNextToStep2" class="btn-primary emerald">2단계 기준 움직임 촬영으로 이동 →</button>
+                </div>
+            </section>
+
+            <!-- 2단계: 처음 입력값(기준 움직임) 카메라 + 스켈레톤 접목 촬영 -->
+            <section id="step2Screen" class="step-screen hidden">
+                <div class="stepper-bar">
+                    <div class="stepper-seg active"></div>
+                    <div class="stepper-seg active"></div>
+                    <div class="stepper-seg"></div>
+                </div>
+
+                <div>
+                    <span class="step-badge">STEP 02 · 처음 입력값(기준 움직임) 등록</span>
+                    <h1 class="step-heading">카메라 촬영본과 스켈레톤을 접목해<br>처음 기준 움직임을 데이터화합니다</h1>
+                    <p class="step-desc">실시간 카메라 또는 촬영한 움직임 영상 위에 스켈레톤을 실시간 결합하여 처음 입력값(관절 이동량·상하체 비율·자세)을 저장합니다.</p>
+                </div>
+
+                <div id="poseCameraBox" class="camera-box">
+                    <video id="poseVideo" autoplay playsinline muted class="hidden"></video>
+                    <video id="posePlaybackVideo" playsinline controls class="hidden playable"></video>
+                    <img id="poseBaselineThumb" class="preview-snap hidden" alt="촬영된 처음 입력값">
+                    <canvas id="poseSkeletonCanvas"></canvas>
+                    <div id="posePlaceholder" class="camera-placeholder">
+                        카메라를 켜거나 영상 촬영본을 불러온 뒤<br><strong>[처음 움직임 촬영 시작]</strong>을 눌러주세요.
+                    </div>
+                    <div id="posePreviewBadge" class="overlay-tag left">처음 입력값: 미등록</div>
+                    <div class="cam-btn-stack">
+                        <button type="button" id="btnPoseCamToggle" class="cam-pill-btn">카메라 켜기</button>
+                        <button type="button" id="btnPoseFlipCam" class="cam-pill-btn secondary hidden">전면/후면</button>
+                        <button type="button" id="btnPoseSkeletonToggle" class="cam-pill-btn active-toggle">스켈레톤 접목: 켜짐</button>
+                        <button type="button" id="btnPoseFullscreen" class="cam-pill-btn secondary">전체화면</button>
+                    </div>
+                </div>
+
+                <input id="poseFileInput" type="file" accept="video/*" class="hidden">
+
+                <div class="card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:13px; font-weight:800; color:var(--slate-900);">처음 입력값 (기준 스켈레톤 데이터)</span>
+                        <span id="baselineSourceBadge" style="font-size:11px; font-weight:800; color:var(--slate-500);">미등록</span>
+                    </div>
+                    <div id="baselineSummaryText" style="font-size:12px; font-weight:600; color:var(--slate-600); margin-top:5px; line-height:1.45;">
+                        아직 처음 입력값이 없습니다. 카메라 촬영본과 스켈레톤을 결합해 처음 움직임 기준 데이터를 생성하세요.
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" id="btnStartMotionCapture" class="btn-primary">처음 움직임 촬영 시작</button>
+                    <button type="button" id="btnStopMotionCapture" class="btn-primary danger hidden">촬영 완료·처음값 저장</button>
+                    <button type="button" id="btnUploadPoseVideo" class="btn-secondary">촬영본 영상 불러오기</button>
+                </div>
+
+                <button type="button" id="btnReplayCapturedMotion" class="btn-secondary" style="width:100%;">촬영본 + 스켈레톤 접목 재생 확인</button>
+
+                <div class="btn-row">
+                    <button type="button" id="btnBackToStep1" class="btn-secondary" style="width:34%;">← 이전</button>
+                    <button type="button" id="btnNextToStep3" class="btn-primary emerald" style="width:66%;">3단계 알림·발송 설정 →</button>
+                </div>
+            </section>
+
+            <!-- 3단계 -->
+            <section id="step3Screen" class="step-screen hidden">
+                <div class="stepper-bar">
+                    <div class="stepper-seg active"></div>
+                    <div class="stepper-seg active"></div>
+                    <div class="stepper-seg active"></div>
+                </div>
+
+                <div>
+                    <span class="step-badge">STEP 03 · 알림 규칙 및 주간 발송</span>
+                    <h1 class="step-heading">이상 감지 문자 및 주간 발송 설정</h1>
+                    <p class="step-desc">처음 입력값 대비 30% 이상 변화 시 이상 문자를 발송하고, 낙상·무움직임 시 대상자 확인 후 보호자에게 알립니다.</p>
+                </div>
+
+                <div class="card-box" style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="sleepStart" class="field-label">취침 시작 시각</label>
+                            <input id="sleepStart" type="time" class="field-input" value="22:00">
+                        </div>
+                        <div>
+                            <label for="wakeUpTime" class="field-label">기상 목표 시각</label>
+                            <input id="wakeUpTime" type="time" class="field-input" value="07:00">
+                        </div>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-size:13.5px; font-weight:800;">시니어 음성 안내 (TTS)</div>
+                            <div style="font-size:11.5px; color:var(--slate-600);">낙상·무움직임 감지 시 음성으로 확인합니다.</div>
+                        </div>
+                        <button type="button" id="voiceGuideToggleBtn" class="toggle-btn">켜짐</button>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-size:13.5px; font-weight:800;">30% 이상 활동 변화 자동 문자</div>
+                            <div style="font-size:11.5px; color:var(--slate-600);">처음 입력값 대비 ±30% 변화 시 이상 문자를 발송합니다.</div>
+                        </div>
+                        <button type="button" id="autoDeviationAlertBtn" class="toggle-btn">켜짐</button>
+                    </div>
+                </div>
+
+                <div class="card-box" style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="guardianName" class="field-label">보호자 이름</label>
+                            <input id="guardianName" type="text" class="field-input" value="보호자 (가족)">
+                        </div>
+                        <div>
+                            <label for="weeklySendDay" class="field-label">주 1회 리포트 발송 요일</label>
+                            <select id="weeklySendDay" class="field-input">
+                                <option value="0">매주 일요일</option>
+                                <option value="1">매주 월요일</option>
+                                <option value="2">매주 화요일</option>
+                                <option value="3">매주 수요일</option>
+                                <option value="4">매주 목요일</option>
+                                <option value="5">매주 금요일</option>
+                                <option value="6">매주 토요일</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="guardianPhone" class="field-label">지정 보호자 수신 번호</label>
+                            <input id="guardianPhone" type="tel" class="field-input" value="010-0000-0000">
+                        </div>
+                        <div>
+                            <label for="dailyStepGoal" class="field-label">평상시 일일 목표 걸음</label>
+                            <input id="dailyStepGoal" type="number" class="field-input" value="4000" min="500" step="500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" id="btnBackToStep2" class="btn-secondary" style="width:34%;">← 이전</button>
+                    <button type="button" id="btnCompleteSetup" class="btn-primary emerald" style="width:66%;">모니터링 시작</button>
+                </div>
+            </section>
+
+            <!-- 4단계: 실시간 카메라 + 스켈레톤 접목 및 처음 입력값 비교 데이터화 -->
+            <section id="monitorScreen" class="monitor-screen hidden">
+                <div class="monitor-top-bar">
+                    <div class="dock-privacy-row">
+                        <button type="button" id="dockStatusBtn" class="pill-btn undocked">무충전 독립 동작 중 (88%)</button>
+                        <span class="pill-btn privacy">비교 데이터 <span id="skeletonSavedCountBadge">0</span>건</span>
+                    </div>
+                    <div class="sub-tab-bar">
+                        <button type="button" id="subTabMonitor" class="sub-tab-btn active">실시간 카메라·스켈레톤</button>
+                        <button type="button" id="subTabReport" class="sub-tab-btn">처음값 비교 데이터</button>
+                        <button type="button" id="subTabChat" class="sub-tab-btn">시니어 대화</button>
+                    </div>
+                </div>
+
+                <!-- 서브탭 1 -->
+                <div id="monitorTabContent" class="monitor-body">
+                    <div class="monitor-room-bar">
+                        <button type="button" id="monRoomLiving" class="mon-room-btn active">거실</button>
+                        <button type="button" id="monRoomBedroom" class="mon-room-btn">침실</button>
+                        <button type="button" id="monRoomBathroom" class="mon-room-btn">화장실</button>
+                        <button type="button" id="monRoomKitchen" class="mon-room-btn">현관·주방</button>
+                    </div>
+
+                    <div id="monitorCameraBox" class="camera-box">
+                        <video id="monitorVideo" autoplay playsinline muted class="hidden"></video>
+                        <video id="monitorFileVideo" playsinline loop muted controls class="hidden playable"></video>
+                        <img id="monitorRoomSnapshot" class="preview-snap hidden" alt="촬영된 실내 기준 화면">
+                        <canvas id="monitorSkeletonCanvas"></canvas>
+                        <div id="monitorPlaceholder" class="camera-placeholder">
+                            <strong>[카메라 켜기]</strong> 또는 <strong>[촬영본 연결]</strong>로<br>실내 촬영본과 스켈레톤을 접목해 실시간 비교하세요.
+                        </div>
+                        <div id="monitorPoseBadge" class="overlay-tag left">대기: 카메라 꺼짐</div>
+                        <div class="cam-btn-stack">
+                            <button type="button" id="btnMonitorCamToggle" class="cam-pill-btn">카메라 켜기</button>
+                            <button type="button" id="btnMonitorFlipCam" class="cam-pill-btn secondary hidden">전면/후면</button>
+                            <button type="button" id="btnMonitorSkeletonToggle" class="cam-pill-btn active-toggle">스켈레톤 접목: 켜짐</button>
+                            <button type="button" id="btnMonitorUploadVideo" class="cam-pill-btn secondary">촬영본 연결</button>
+                            <button type="button" id="btnMonitorFullscreen" class="cam-pill-btn secondary">전체화면</button>
+                        </div>
+                        <div class="coord-bar">
+                            <span id="coordReadout">관절(33): 대기중</span>
+                            <span id="inactivityReadout">무움직임: 0/60초</span>
+                        </div>
+                    </div>
+
+                    <input id="monitorFileInput" type="file" accept="video/*" class="hidden">
+
+                    <div id="liveCompareStrip" class="compare-strip">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:800; color:#6ee7b7;">처음 입력값 vs 현재 움직임 비교 데이터</span>
+                            <span id="liveMatchRate" style="font-weight:900; color:#ffffff;">대기중</span>
+                        </div>
+                        <div class="compare-metric-grid">
+                            <div class="compare-metric-box">
+                                <div id="liveMetricInitial" class="compare-metric-val">-</div>
+                                <div class="compare-metric-lbl">처음 입력 이동량</div>
+                            </div>
+                            <div class="compare-metric-box">
+                                <div id="liveMetricCurrent" class="compare-metric-val">-</div>
+                                <div class="compare-metric-lbl">현재 실시간 이동량</div>
+                            </div>
+                            <div class="compare-metric-box">
+                                <div id="liveMetricDiff" class="compare-metric-val">-</div>
+                                <div class="compare-metric-lbl">변화율 (임계 ±30%)</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div id="liveCompareDetail" style="color:#cbd5e1; font-size:11px; flex:1;">
+                                카메라가 켜지면 촬영본에 스켈레톤을 접목해 처음 입력값과의 차이를 실시간 데이터로 저장합니다.
+                            </div>
+                            <button type="button" id="btnSetCurrentAsInitial" class="mini-action-btn hidden">현재값을 처음값으로</button>
+                        </div>
+                    </div>
+
+                    <div class="phone-step-card">
+                        <div>
+                            <div style="font-size:11.5px; font-weight:800; color:#6ee7b7;">휴대폰 소지 활동량 (실측 누적)</div>
+                            <div id="phoneStepReadout" style="font-size:15.5px; font-weight:900; color:#ffffff; margin-top:2px;">
+                                0보 <span style="font-size:11.5px; font-weight:700; color:#cbd5e1;">(목표 4,000보)</span>
+                            </div>
+                        </div>
+                        <button type="button" id="btnEnableMotion" class="mini-action-btn">센서 연동</button>
+                    </div>
+
+                    <div class="log-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:12px; font-weight:800; color:#cbd5e1;">실시간 비교 데이터 및 알림 로그</span>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <button type="button" id="btnExportCsv" style="background:none; border:none; color:#6ee7b7; font-size:11px; font-weight:800;">CSV 저장</button>
+                                <button type="button" id="btnExportSkeleton" style="background:none; border:none; color:#6ee7b7; font-size:11px; font-weight:800;">JSON 저장</button>
+                                <button type="button" id="btnClearLogs" style="background:none; border:none; color:#94a3b8; font-size:11px;">지우기</button>
+                            </div>
+                        </div>
+                        <div id="eventLogList" class="log-list"></div>
+                    </div>
+                </div>
+
+                <!-- 서브탭 2: 처음 입력값 vs 현재 비교 데이터화 -->
+                <div id="reportTabContent" class="report-tab-body hidden">
+                    <div class="card-box" style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label for="dateSelector" class="field-label" style="margin:0;">조회 일자 선택 (최근 7일 보관)</label>
+                            <span id="retentionBadge" style="font-size:11px; font-weight:800; color:#0f766e;">실측 비교 데이터</span>
+                        </div>
+                        <select id="dateSelector" class="field-input"></select>
+                    </div>
+
+                    <div class="card-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-size:14px; font-weight:900; color:#0f172a;">처음 입력값 vs 현재 활동 비교</span>
+                            <span id="selectedDateBadge" style="font-size:12px; font-weight:800; color:#0f766e;">오늘</span>
+                        </div>
+
+                        <div class="stat-grid-3">
+                            <div class="stat-pill-box">
+                                <div id="repMatchScore" class="stat-val">-</div>
+                                <div class="stat-lbl">처음값 일치율</div>
+                            </div>
+                            <div class="stat-pill-box">
+                                <div id="repActivityDiff" class="stat-val">-</div>
+                                <div class="stat-lbl">이동량 변화율</div>
+                            </div>
+                            <div class="stat-pill-box">
+                                <div id="repPhoneSteps" class="stat-val">0보</div>
+                                <div class="stat-lbl">휴대폰 걸음</div>
+                            </div>
+                        </div>
+
+                        <div class="bar-row">
+                            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                                <span>보행·활동 비율 (처음 입력 기준 <span id="repInitWalkLbl">0</span>%)</span>
+                                <span id="repWalkPct">0%</span>
+                            </div>
+                            <div class="bar-track"><div id="repWalkBar" class="bar-fill" style="width:0%;"></div></div>
+                        </div>
+
+                        <div class="bar-row">
+                            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                                <span>휴대폰 소지 활동 달성률</span>
+                                <span id="repStepGoalPct">0%</span>
+                            </div>
+                            <div class="bar-track"><div id="repStepGoalBar" class="bar-fill" style="width:0%; background-color:#10b981;"></div></div>
+                        </div>
+
+                        <div class="bar-row">
+                            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                                <span>착석·수면 휴식 비율</span>
+                                <span id="repRestPct">0%</span>
+                            </div>
+                            <div class="bar-track"><div id="repRestBar" class="bar-fill" style="width:0%; background-color:#3b82f6;"></div></div>
+                        </div>
+
+                        <div id="repSummaryNote" style="margin-top:10px; padding:10px; border-radius:12px; background:#f1f5f9; font-size:12px; font-weight:700; color:#334155; line-height:1.45;">
+                            카메라 촬영본과 스켈레톤을 접목해 움직임이 누적되면 처음 입력값과의 비교 데이터가 표시됩니다.
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:13px; font-weight:900;">최근 비교 데이터 테이블 (처음값 vs 실시간)</span>
+                            <span id="compTableCount" style="font-size:11px; font-weight:800; color:#0f766e;">0건</span>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="comp-table">
+                                <thead>
+                                    <tr>
+                                        <th>시각</th>
+                                        <th>구역·자세</th>
+                                        <th>처음값</th>
+                                        <th>현재값</th>
+                                        <th>변화율</th>
+                                        <th>일치율</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compTableBody">
+                                    <tr><td colspan="6" style="color:#64748b;">저장된 비교 데이터가 없습니다.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-box" style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:13px; font-weight:900;">주간 요약 및 지정 번호 주 1회 발송</span>
+                            <span id="weeklyScheduleInfo" style="font-size:11px; font-weight:800; color:#059669;">매주 일요일 발송</span>
+                        </div>
+                        <div id="weeklyStepTotalInfo" style="font-size:12px; font-weight:800; color:#0f766e;">
+                            최근 7일 휴대폰 소지 총 걸음: 0보
+                        </div>
+                        <div id="weeklyTargetInfo" style="font-size:12px; font-weight:700; color:#475569;">
+                            수신 번호: 보호자 (가족) · 010-0000-0000
+                        </div>
+                        <div id="lastSentInfo" style="font-size:11px; font-weight:700; color:#64748b;">
+                            최근 발송 이력: 지정 요일 도래 시 자동 발송
+                        </div>
+                        <button type="button" id="btnSendWeeklyNow" class="btn-primary emerald">지정 번호로 주간 비교·활동량 리포트 보내기</button>
+                    </div>
+                </div>
+
+                <!-- 서브탭 3 -->
+                <div id="chatTabContent" class="chat-tab-body hidden">
+                    <div id="chatStream" class="chat-stream">
+                        <div class="bubble-row-ai">
+                            <div class="ai-avatar">AI</div>
+                            <div class="bubble-ai">안녕하세요, 어르신. 촬영된 실내 공간과 처음 등록한 움직임 기준으로 안전을 살피고 있습니다.</div>
+                        </div>
+                    </div>
+                    <div class="chat-footer">
+                        <div class="quick-chip-row">
+                            <button type="button" id="chipWeather" class="quick-chip">오늘 날씨</button>
+                            <button type="button" id="chipMed" class="quick-chip">복약 알림</button>
+                            <button type="button" id="chipGuardian" class="quick-chip">보호자 연결</button>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <input id="chatInput" type="text" class="field-input" placeholder="메시지 입력...">
+                            <button type="button" id="btnSendChat" class="btn-primary" style="width:auto; padding:0 18px;">전송</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 대상자 확인 모달 -->
+            <div id="fallAlertModal" class="overlay-modal fall-theme hidden">
+                <div class="card-modal-box" style="text-align:center;">
+                    <div id="alertBadgeType" style="font-size:15px; font-weight:900; color:#e11d48;">긴급 대상자 확인</div>
+                    <h2 id="alertModalHeading" style="font-size:21px; font-weight:900; margin:8px 0;">낙상 감지! 어르신 괜찮으신가요?</h2>
+                    <p id="alertModalDesc" style="font-size:14px; color:#334155; line-height:1.45;">
+                        대상자 응답이 없으면 <span id="fallCountdownSec" style="font-weight:900; color:#e11d48; font-size:18px;">15</span>초 후<br>지정된 보호자 번호로 즉시 긴급 알림을 발송합니다.
+                    </p>
+                    <button type="button" id="btnFallSafe" class="btn-primary emerald" style="margin-bottom:8px;">괜찮아요 (대상자 확인 완료)</button>
+                    <button type="button" id="btnFallNow" class="btn-secondary" style="width:100%; background:#fee2e2; color:#991b1b;">응답 없음 · 바로 보호자 알림 발송</button>
+                </div>
+            </div>
+
+            <!-- 복구 모달 -->
+            <div id="safeRecoveryOverlay" class="overlay-modal hidden">
+                <div class="card-modal-box">
+                    <h2 style="font-size:19px; font-weight:900; margin:0 0 8px 0;">상태 복구</h2>
+                    <button type="button" id="btnRecoverKeep" class="btn-primary emerald" style="margin-bottom:8px;">현재 설정으로 화면 복구</button>
+                    <button type="button" id="btnRecoverReset" class="btn-secondary" style="width:100%; margin-bottom:8px;">초기화 후 1단계로 이동</button>
+                    <button type="button" id="btnCloseRecoveryModal" class="btn-secondary" style="width:100%;">닫기</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastBanner" class="toast-banner hidden"></div>
+
+    <script>
+        const STORAGE_KEY = 'senior_cam_skeleton_compare_v10';
+        const DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        const ROOM_INFO = {
+            living: { name: '거실', inactivityLimit: 60 },
+            bedroom: { name: '침실', inactivityLimit: 90 },
+            bathroom: { name: '화장실', inactivityLimit: 30 },
+            kitchen: { name: '현관·주방', inactivityLimit: 45 }
+        };
+
+        function formatDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + d;
+        }
+
+        function createEmptyRecord(dateObj) {
+            const key = formatDateKey(dateObj);
+            return {
+                date: key,
+                dayName: DAY_NAMES[dateObj.getDay()],
+                walkCount: 0,
+                sitCount: 0,
+                lieCount: 0,
+                avgMotion: 0,
+                motionSamples: 0,
+                phoneSteps: 0,
+                alertCount: 0,
+                deviationSent: false
+            };
+        }
+
+        function enforceSevenDayRetention(recordsMap) {
+            const result = {};
+            const now = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const dt = new Date(now);
+                dt.setDate(now.getDate() - i);
+                const key = formatDateKey(dt);
+                result[key] = recordsMap && recordsMap[key] ? recordsMap[key] : createEmptyRecord(dt);
+                if (typeof result[key].phoneSteps !== 'number') result[key].phoneSteps = 0;
+                if (typeof result[key].avgMotion !== 'number') result[key].avgMotion = 0;
+                if (typeof result[key].motionSamples !== 'number') result[key].motionSamples = 0;
+            }
+            return result;
+        }
+
+        function loadState() {
+            const fallback = {
+                step: 1,
+                monitoring: false,
+                subTab: 'monitor',
+                selectedRoom: 'living',
+                rooms: { living: null, bedroom: null, bathroom: null, kitchen: null },
+                initialInput: null,
+                comparisonRecords: [],
+                skeletonOverlayOn: true,
+                facingMode: 'environment',
+                sleepStart: '22:00',
+                wakeUpTime: '07:00',
+                voiceGuide: true,
+                autoDeviationAlert: true,
+                guardianName: '보호자 (가족)',
+                guardianPhone: '010-0000-0000',
+                dailyStepGoal: 4000,
+                weeklySendDay: 0,
+                lastWeeklySentDate: '',
+                docked: false,
+                battery: 88,
+                logs: [],
+                dailyRecords: enforceSevenDayRetention({})
+            };
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                const merged = Object.assign({}, fallback, parsed);
+                merged.rooms = Object.assign({}, fallback.rooms, parsed.rooms || {});
+                merged.comparisonRecords = Array.isArray(parsed.comparisonRecords) ? parsed.comparisonRecords.slice(-150) : [];
+                merged.dailyRecords = enforceSevenDayRetention(parsed.dailyRecords || {});
+                return merged;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        let state = loadState();
+        let cameraStream = null;
+        let cameraTarget = null;
+        let playbackTarget = null;
+        let cameraBusy = false;
+        let fallTimer = null;
+        let fallSec = 15;
+        let currentEmergencyType = 'fall';
+        let toastTimer = null;
+        let inactivitySeconds = 0;
+        let inactivityInterval = null;
+        let motionActive = false;
+        let lastStepAccelTime = 0;
+
+        let poseLandmarker = null;
+        let poseConnections = null;
+        let poseModelPromise = null;
+        let trackingLoopId = null;
+        let lastVideoTime = -1;
+        let lastDetectTimestamp = 0;
+        let prevJointLandmarks = null;
+        let lastCompareSaveTime = 0;
+        let fallCandidateFrames = 0;
+        let latestMonitorFeatures = null;
+
+        let diffCanvas = null;
+        let diffCtx = null;
+        let prevFrameGray = null;
+
+        let isRecordingBaseline = false;
+        let recordedBaselineSamples = [];
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordedClipUrl = null;
+        let uploadedPoseClipUrl = null;
+        let uploadedMonitorClipUrl = null;
+        let captureElapsedTimer = null;
+        let captureSeconds = 0;
+        let activeFullscreenBoxId = null;
+
+        function saveState() {
+            try {
+                state.dailyRecords = enforceSevenDayRetention(state.dailyRecords);
+                if (state.comparisonRecords.length > 150) {
+                    state.comparisonRecords = state.comparisonRecords.slice(-150);
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+        }
+
+        function speakGuidance(text) {
+            if (!state.voiceGuide || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'ko-KR';
+                utter.rate = 0.95;
+                window.speechSynthesis.speak(utter);
+            } catch (_) {}
+        }
+
+        function addLog(text, type) {
+            const t = new Date().toTimeString().slice(0, 8);
+            state.logs.unshift({ t, text, type: type || 'ok' });
+            if (state.logs.length > 40) state.logs.pop();
+            saveState();
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const el = document.getElementById('eventLogList');
+            if (!el) return;
+            if (!state.logs.length) {
+                el.innerHTML = '<div style="color:#64748b;">아직 기록된 비교 데이터가 없습니다.</div>';
+                return;
+            }
+            el.innerHTML = '';
+            state.logs.forEach((x) => {
+                const row = document.createElement('div');
+                row.className = 'log-row';
+                const ts = document.createElement('span');
+                ts.style.color = '#94a3b8';
+                ts.textContent = '[' + x.t + ']';
+                const msg = document.createElement('span');
+                msg.style.color = x.type === 'err' ? '#fda4af' : (x.type === 'warn' ? '#fde68a' : '#6ee7b7');
+                msg.textContent = x.text;
+                row.appendChild(ts);
+                row.appendChild(msg);
+                el.appendChild(row);
+            });
+        }
+
+        function updateSavedCountBadge() {
+            const el = document.getElementById('skeletonSavedCountBadge');
+            if (el) el.textContent = String((state.comparisonRecords || []).length);
+        }
+
+        function dispatchGuardianSms(title, bodyText) {
+            const cleanPhone = (state.guardianPhone || '').replace(/[^0-9+]/g, '');
+            addLog(title + ' -> ' + state.guardianName + ' (' + state.guardianPhone + ')', 'err');
+            showToast(state.guardianPhone + ' 번호로 알림 문자를 발송합니다.');
+            if (cleanPhone) {
+                try {
+                    window.location.href = 'sms:' + cleanPhone + '?body=' + encodeURIComponent(bodyText);
+                } catch (_) {}
+            }
+        }
+
+        function toggleBoxFullscreen(boxId, btnId) {
+            const box = document.getElementById(boxId);
+            const btn = document.getElementById(btnId);
+            if (!box || !btn) return;
+
+            const willEnter = !box.classList.contains('fullscreen-cam');
+            ['setupCameraBox', 'poseCameraBox', 'monitorCameraBox'].forEach((id) => {
+                const b = document.getElementById(id);
+                if (b) b.classList.remove('fullscreen-cam');
+            });
+            ['btnSetupFullscreen', 'btnPoseFullscreen', 'btnMonitorFullscreen'].forEach((id) => {
+                const bt = document.getElementById(id);
+                if (bt) bt.textContent = '전체화면';
+            });
+
+            if (willEnter) {
+                box.classList.add('fullscreen-cam');
+                btn.textContent = '전체화면 닫기';
+                activeFullscreenBoxId = boxId;
+                lastVideoTime = -1;
+                if (box.requestFullscreen) {
+                    box.requestFullscreen().catch(() => {});
+                } else if (box.webkitRequestFullscreen) {
+                    try { box.webkitRequestFullscreen(); } catch (_) {}
+                }
+            } else {
+                activeFullscreenBoxId = null;
+                lastVideoTime = -1;
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && activeFullscreenBoxId) {
+                const box = document.getElementById(activeFullscreenBoxId);
+                if (box) box.classList.remove('fullscreen-cam');
+                ['btnSetupFullscreen', 'btnPoseFullscreen', 'btnMonitorFullscreen'].forEach((id) => {
+                    const bt = document.getElementById(id);
+                    if (bt) bt.textContent = '전체화면';
+                });
+                activeFullscreenBoxId = null;
+                lastVideoTime = -1;
+            }
+        });
+
+        function syncSkeletonOverlayButtons() {
+            const txt = state.skeletonOverlayOn ? '스켈레톤 접목: 켜짐' : '스켈레톤 접목: 꺼짐';
+            ['btnPoseSkeletonToggle', 'btnMonitorSkeletonToggle'].forEach((id) => {
+                const b = document.getElementById(id);
+                if (b) {
+                    b.textContent = txt;
+                    b.classList.toggle('active-toggle', state.skeletonOverlayOn);
+                    b.classList.toggle('secondary', !state.skeletonOverlayOn);
+                }
+            });
+        }
+
+        function toggleSkeletonOverlay() {
+            state.skeletonOverlayOn = !state.skeletonOverlayOn;
+            saveState();
+            syncSkeletonOverlayButtons();
+            if (!state.skeletonOverlayOn) {
+                clearAllSkeletonCanvases();
+            }
+            showToast(state.skeletonOverlayOn ? '카메라 화면 위에 스켈레톤을 접목해 표시합니다.' : '카메라 영상만 표시합니다 (내부 비교 분석은 유지).');
+        }
+
+        function clearAllSkeletonCanvases() {
+            ['setupSkeletonCanvas', 'poseSkeletonCanvas', 'monitorSkeletonCanvas'].forEach((id) => {
+                const c = document.getElementById(id);
+                if (c) {
+                    const ctx = c.getContext('2d');
+                    ctx.clearRect(0, 0, c.width, c.height);
+                }
+            });
+        }
+
+        function captureThumbnailFromSource(el, maxW, maxH) {
+            if (!el) return null;
+            const w = el.videoWidth || el.naturalWidth;
+            const h = el.videoHeight || el.naturalHeight;
+            if (!w || !h) return null;
+            const c = document.createElement('canvas');
+            c.width = maxW || 320;
+            c.height = maxH || 180;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(el, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.6);
+        }
+
+        function selectRoom(roomKey) {
+            state.selectedRoom = roomKey;
+            saveState();
+            syncRoomUI();
+            if (state.monitoring) resetInactivityTimer();
+        }
+
+        function syncRoomUI() {
+            const roomKeys = ['living', 'bedroom', 'bathroom', 'kitchen'];
+            const btnIds = { living: 'roomSelectLiving', bedroom: 'roomSelectBedroom', bathroom: 'roomSelectBathroom', kitchen: 'roomSelectKitchen' };
+            const statusIds = { living: 'roomStatusLiving', bedroom: 'roomStatusBedroom', bathroom: 'roomStatusBathroom', kitchen: 'roomStatusKitchen' };
+            const monIds = { living: 'monRoomLiving', bedroom: 'monRoomBedroom', bathroom: 'monRoomBathroom', kitchen: 'monRoomKitchen' };
+
+            let capturedCount = 0;
+            const strip = document.getElementById('roomThumbStrip');
+            if (strip) strip.innerHTML = '';
+
+            roomKeys.forEach((rk) => {
+                const roomData = state.rooms[rk];
+                if (roomData) capturedCount += 1;
+
+                const btn = document.getElementById(btnIds[rk]);
+                if (btn) btn.classList.toggle('active', state.selectedRoom === rk);
+
+                const st = document.getElementById(statusIds[rk]);
+                if (st) {
+                    st.textContent = roomData ? '촬영됨' : '미촬영';
+                    st.classList.toggle('done', !!roomData);
+                }
+
+                const mBtn = document.getElementById(monIds[rk]);
+                if (mBtn) mBtn.classList.toggle('active', state.selectedRoom === rk);
+
+                if (strip) {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'room-thumb-card';
+                    card.addEventListener('click', () => selectRoom(rk));
+                    if (roomData && roomData.snapshot) {
+                        const img = document.createElement('img');
+                        img.src = roomData.snapshot;
+                        img.alt = ROOM_INFO[rk].name;
+                        card.appendChild(img);
+                    } else {
+                        const empty = document.createElement('div');
+                        empty.className = 'room-thumb-empty';
+                        empty.textContent = '미촬영';
+                        card.appendChild(empty);
+                    }
+                    const lbl = document.createElement('div');
+                    lbl.className = 'room-thumb-label';
+                    lbl.textContent = ROOM_INFO[rk].name;
+                    card.appendChild(lbl);
+                    strip.appendChild(card);
+                }
+            });
+
+            const countBadge = document.getElementById('roomCountBadge');
+            if (countBadge) countBadge.textContent = capturedCount + '/4 구역 촬영됨';
+
+            const camBadge = document.getElementById('camSourceBadge');
+            if (camBadge) {
+                const curName = ROOM_INFO[state.selectedRoom].name;
+                const isSaved = !!state.rooms[state.selectedRoom];
+                camBadge.textContent = '구역: ' + curName + (isSaved ? ' (촬영됨)' : ' (미촬영)');
+            }
+
+            const snapImg = document.getElementById('setupSnapshotPreview');
+            const setupPh = document.getElementById('setupPlaceholder');
+            const curRoom = state.rooms[state.selectedRoom];
+            if (!cameraStream && snapImg && setupPh) {
+                if (curRoom && curRoom.snapshot) {
+                    snapImg.src = curRoom.snapshot;
+                    snapImg.classList.remove('hidden');
+                    setupPh.classList.add('hidden');
+                } else {
+                    snapImg.classList.add('hidden');
+                    setupPh.classList.remove('hidden');
+                }
+            }
+
+            const monSnap = document.getElementById('monitorRoomSnapshot');
+            const monPh = document.getElementById('monitorPlaceholder');
+            if (!cameraStream && playbackTarget !== 'monitorFile' && monSnap && monPh) {
+                if (curRoom && curRoom.snapshot) {
+                    monSnap.src = curRoom.snapshot;
+                    monSnap.classList.remove('hidden');
+                    monPh.classList.add('hidden');
+                } else {
+                    monSnap.classList.add('hidden');
+                    monPh.classList.remove('hidden');
+                }
+            }
+        }
+
+        function captureCurrentRoom() {
+            const rk = state.selectedRoom || 'living';
+            const videoEl = document.getElementById('setupVideo');
+            if (!cameraStream || cameraTarget !== 'setup' || !videoEl || !videoEl.videoWidth) {
+                showToast('먼저 [카메라 켜기] 또는 [기본카메라/파일 촬영]으로 ' + ROOM_INFO[rk].name + '을 비춰주세요.');
+                return;
+            }
+            const snap = captureThumbnailFromSource(videoEl, 320, 180);
+            state.rooms[rk] = {
+                name: ROOM_INFO[rk].name,
+                capturedAt: new Date().toISOString(),
+                snapshot: snap
+            };
+            saveState();
+            syncRoomUI();
+            addLog(ROOM_INFO[rk].name + ' 실내 촬영 등록 완료', 'ok');
+            showToast(ROOM_INFO[rk].name + ' 실내 화면이 저장되었습니다.');
+        }
+
+        function handleRoomFileUpload(file) {
+            if (!file) return;
+            const rk = state.selectedRoom || 'living';
+            const url = URL.createObjectURL(file);
+
+            if (file.type.startsWith('image/')) {
+                const img = new Image();
+                img.onload = () => {
+                    const snap = captureThumbnailFromSource(img, 320, 180);
+                    state.rooms[rk] = { name: ROOM_INFO[rk].name, capturedAt: new Date().toISOString(), snapshot: snap };
+                    saveState();
+                    syncRoomUI();
+                    URL.revokeObjectURL(url);
+                    addLog(ROOM_INFO[rk].name + ' 사진 촬영 등록 완료', 'ok');
+                    showToast(ROOM_INFO[rk].name + ' 실내 사진이 등록되었습니다.');
+                };
+                img.src = url;
+            } else if (file.type.startsWith('video/')) {
+                const v = document.createElement('video');
+                v.muted = true;
+                v.playsInline = true;
+                let captured = false;
+                const finishCapture = () => {
+                    if (captured) return;
+                    const snap = captureThumbnailFromSource(v, 320, 180);
+                    if (!snap) return;
+                    captured = true;
+                    state.rooms[rk] = { name: ROOM_INFO[rk].name, capturedAt: new Date().toISOString(), snapshot: snap };
+                    saveState();
+                    syncRoomUI();
+                    URL.revokeObjectURL(url);
+                    addLog(ROOM_INFO[rk].name + ' 영상에서 실내 기준 등록', 'ok');
+                    showToast(ROOM_INFO[rk].name + ' 실내가 등록되었습니다.');
+                };
+                v.onloadeddata = () => {
+                    finishCapture();
+                    try { v.currentTime = Math.min(0.3, v.duration || 0); } catch (_) {}
+                };
+                v.onseeked = finishCapture;
+                v.src = url;
+            }
+        }
+
+        function syncBaselineUI() {
+            const badge = document.getElementById('posePreviewBadge');
+            const srcBadge = document.getElementById('baselineSourceBadge');
+            const summary = document.getElementById('baselineSummaryText');
+            const thumb = document.getElementById('poseBaselineThumb');
+            const ph = document.getElementById('posePlaceholder');
+            const b = state.initialInput;
+
+            if (isRecordingBaseline) {
+                if (badge) {
+                    badge.textContent = '촬영+스켈레톤 분석 중 (' + captureSeconds + '초 · ' + recordedBaselineSamples.length + '프레임)';
+                    badge.classList.add('recording');
+                }
+                return;
+            }
+
+            if (badge) badge.classList.remove('recording');
+
+            if (b) {
+                if (badge) badge.textContent = '처음 입력값 저장됨 (' + b.dominantPoseKo + ')';
+                if (srcBadge) {
+                    srcBadge.textContent = b.sampleCount + '프레임 데이터화 완료';
+                    srcBadge.style.color = '#059669';
+                }
+                if (summary) {
+                    summary.textContent =
+                        '촬영 ' + b.durationSec + '초 · 처음 평균 이동량 ' + (b.avgMotion * 100).toFixed(2) +
+                        ' (상체 ' + (b.upperMotion * 100).toFixed(2) + ' / 하체 ' + (b.lowerMotion * 100).toFixed(2) + ')' +
+                        ' · 자세 [보행 ' + b.walkPct + '% / 착석 ' + b.sitPct + '% / 누움 ' + b.liePct + '%]';
+                }
+                if (!cameraStream && playbackTarget !== 'posePlayback' && thumb && ph) {
+                    if (b.thumbnail) {
+                        thumb.src = b.thumbnail;
+                        thumb.classList.remove('hidden');
+                        ph.classList.add('hidden');
+                    } else {
+                        thumb.classList.add('hidden');
+                        ph.classList.remove('hidden');
+                    }
+                }
+            } else {
+                if (badge) badge.textContent = '처음 입력값: 미등록';
+                if (srcBadge) {
+                    srcBadge.textContent = '미등록';
+                    srcBadge.style.color = '#64748b';
+                }
+                if (summary) {
+                    summary.textContent = '아직 처음 입력값이 없습니다. 카메라 촬영본과 스켈레톤을 결합해 처음 움직임 기준 데이터를 생성하세요.';
+                }
+                if (!cameraStream && playbackTarget !== 'posePlayback' && thumb && ph) {
+                    thumb.classList.add('hidden');
+                    ph.classList.remove('hidden');
+                }
+            }
+        }
+
+        function startBaselineMotionCapture() {
+            const liveVideo = document.getElementById('poseVideo');
+            const playVideo = document.getElementById('posePlaybackVideo');
+            const activeVideo = (cameraStream && cameraTarget === 'pose') ? liveVideo : (playbackTarget === 'posePlayback' ? playVideo : null);
+
+            if (!activeVideo || !activeVideo.videoWidth) {
+                showToast('먼저 [카메라 켜기] 또는 [촬영본 영상 불러오기]로 영상을 준비해 주세요.');
+                return;
+            }
+
+            isRecordingBaseline = true;
+            recordedBaselineSamples = [];
+            captureSeconds = 0;
+            recordedChunks = [];
+
+            if (cameraStream && cameraTarget === 'pose') {
+                if (recordedClipUrl) {
+                    URL.revokeObjectURL(recordedClipUrl);
+                    recordedClipUrl = null;
+                }
+                try {
+                    if (typeof MediaRecorder !== 'undefined') {
+                        const mimeTypes = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+                        let opt = {};
+                        for (const mt of mimeTypes) {
+                            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mt)) {
+                                opt = { mimeType: mt };
+                                break;
+                            }
+                        }
+                        mediaRecorder = new MediaRecorder(cameraStream, opt);
+                        mediaRecorder.ondataavailable = (e) => {
+                            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                        };
+                        mediaRecorder.onstop = () => {
+                            if (recordedChunks.length > 0) {
+                                const blob = new Blob(recordedChunks, { type: recordedChunks[0].type || 'video/webm' });
+                                recordedClipUrl = URL.createObjectURL(blob);
+                            }
+                        };
+                        mediaRecorder.start(250);
+                    }
+                } catch (_) {
+                    mediaRecorder = null;
+                }
+            }
+
+            document.getElementById('btnStartMotionCapture').classList.add('hidden');
+            document.getElementById('btnStopMotionCapture').classList.remove('hidden');
+
+            clearInterval(captureElapsedTimer);
+            captureElapsedTimer = setInterval(() => {
+                captureSeconds += 1;
+                syncBaselineUI();
+            }, 1000);
+            syncBaselineUI();
+            showToast('카메라 촬영본에 스켈레톤을 접목해 처음 입력값을 수집하고 있습니다.');
+        }
+
+        function stopBaselineMotionCapture() {
+            if (!isRecordingBaseline) return;
+            isRecordingBaseline = false;
+            clearInterval(captureElapsedTimer);
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                try { mediaRecorder.stop(); } catch (_) {}
+            }
+
+            document.getElementById('btnStartMotionCapture').classList.remove('hidden');
+            document.getElementById('btnStopMotionCapture').classList.add('hidden');
+
+            if (recordedBaselineSamples.length < 3) {
+                showToast('추출된 프레임이 너무 적습니다. 사람이 보이도록 2~3초 이상 촬영해 주세요.');
+                syncBaselineUI();
+                return;
+            }
+
+            let walkCnt = 0, sitCnt = 0, lieCnt = 0;
+            let motionSum = 0, upperSum = 0, lowerSum = 0, hipYSum = 0, torsoSum = 0;
+
+            recordedBaselineSamples.forEach((s) => {
+                if (s.pose === 'walk') walkCnt += 1;
+                else if (s.pose === 'sit') sitCnt += 1;
+                else lieCnt += 1;
+                motionSum += s.motionDelta;
+                upperSum += s.upperMotion;
+                lowerSum += s.lowerMotion;
+                hipYSum += s.hipY;
+                torsoSum += s.torsoRatio;
+            });
+
+            const total = recordedBaselineSamples.length;
+            const walkPct = Math.round((walkCnt / total) * 100);
+            const sitPct = Math.round((sitCnt / total) * 100);
+            const liePct = Math.max(0, 100 - walkPct - sitPct);
+            const avgMotion = Math.max(0.004, motionSum / total);
+            const upperMotion = Math.max(0.002, upperSum / total);
+            const lowerMotion = Math.max(0.002, lowerSum / total);
+
+            let dominantPose = 'walk';
+            let dominantPoseKo = '보행·활동';
+            if (sitCnt >= walkCnt && sitCnt >= lieCnt) {
+                dominantPose = 'sit';
+                dominantPoseKo = '착석 활동';
+            } else if (lieCnt >= walkCnt && lieCnt >= sitCnt) {
+                dominantPose = 'lie';
+                dominantPoseKo = '누운 자세';
+            }
+
+            const activeVideo = (cameraStream && cameraTarget === 'pose')
+                ? document.getElementById('poseVideo')
+                : document.getElementById('posePlaybackVideo');
+            const thumb = captureThumbnailFromSource(activeVideo, 320, 180);
+
+            state.initialInput = {
+                capturedAt: new Date().toISOString(),
+                durationSec: Math.max(1, captureSeconds),
+                sampleCount: total,
+                avgMotion: Number(avgMotion.toFixed(5)),
+                upperMotion: Number(upperMotion.toFixed(5)),
+                lowerMotion: Number(lowerMotion.toFixed(5)),
+                avgHipY: Number((hipYSum / total).toFixed(4)),
+                avgTorsoRatio: Number((torsoSum / total).toFixed(3)),
+                walkPct,
+                sitPct,
+                liePct,
+                dominantPose,
+                dominantPoseKo,
+                thumbnail: thumb
+            };
+            saveState();
+            syncBaselineUI();
+            addLog('처음 입력값 저장 완료 (' + total + '프레임, 평균이동 ' + (avgMotion * 100).toFixed(2) + ')', 'ok');
+            showToast('카메라 촬영본 + 스켈레톤 기준값이 처음 입력값으로 저장되었습니다.');
+        }
+
+        function setCurrentMonitorAsInitial() {
+            if (!latestMonitorFeatures) {
+                showToast('먼저 카메라를 켜거나 촬영본을 연결해 움직임을 감지해 주세요.');
+                return;
+            }
+            const f = latestMonitorFeatures;
+            const activeVideo = (cameraStream && cameraTarget === 'monitor')
+                ? document.getElementById('monitorVideo')
+                : document.getElementById('monitorFileVideo');
+            const thumb = captureThumbnailFromSource(activeVideo, 320, 180);
+
+            state.initialInput = {
+                capturedAt: new Date().toISOString(),
+                durationSec: 1,
+                sampleCount: 1,
+                avgMotion: Number(Math.max(0.004, f.motionDelta).toFixed(5)),
+                upperMotion: Number(Math.max(0.002, f.upperMotion).toFixed(5)),
+                lowerMotion: Number(Math.max(0.002, f.lowerMotion).toFixed(5)),
+                avgHipY: Number(f.hipY.toFixed(4)),
+                avgTorsoRatio: Number(f.torsoRatio.toFixed(3)),
+                walkPct: f.pose === 'walk' ? 100 : 0,
+                sitPct: f.pose === 'sit' ? 100 : 0,
+                liePct: f.pose === 'lie' ? 100 : 0,
+                dominantPose: f.pose,
+                dominantPoseKo: f.pose === 'walk' ? '보행·활동' : (f.pose === 'sit' ? '착석 활동' : '누운 자세'),
+                thumbnail: thumb
+            };
+            saveState();
+            syncBaselineUI();
+            const todayRec = state.dailyRecords[formatDateKey(new Date())];
+            if (todayRec) updateLiveComparisonStrip(calculateBaselineComparison(todayRec), null);
+            addLog('현재 움직임을 처음 입력값으로 기준 등록', 'ok');
+            showToast('현재 움직임이 처음 입력값으로 저장되었습니다.');
+        }
+
+        async function loadPoseVideoFile(file) {
+            if (!file) return;
+            stopCamera();
+            if (uploadedPoseClipUrl) URL.revokeObjectURL(uploadedPoseClipUrl);
+            uploadedPoseClipUrl = URL.createObjectURL(file);
+
+            const playEl = document.getElementById('posePlaybackVideo');
+            document.getElementById('poseVideo').classList.add('hidden');
+            document.getElementById('poseBaselineThumb').classList.add('hidden');
+            document.getElementById('posePlaceholder').classList.add('hidden');
+
+            playEl.src = uploadedPoseClipUrl;
+            playEl.loop = true;
+            playEl.muted = true;
+            playEl.classList.remove('hidden');
+            playbackTarget = 'posePlayback';
+
+            try { await playEl.play(); } catch (_) {}
+            startTrackingLoop();
+            ensurePoseLandmarkerReady();
+            showToast('촬영본에 스켈레톤을 접목했습니다. [처음 움직임 촬영 시작]을 눌러 기준값으로 저장하세요.');
+        }
+
+        async function replayCapturedMotionClip() {
+            const clipUrl = recordedClipUrl || uploadedPoseClipUrl;
+            if (!clipUrl) {
+                showToast('먼저 카메라로 움직임을 촬영하거나 촬영본을 불러와 주세요.');
+                return;
+            }
+            stopCamera();
+            const playEl = document.getElementById('posePlaybackVideo');
+            document.getElementById('poseVideo').classList.add('hidden');
+            document.getElementById('poseBaselineThumb').classList.add('hidden');
+            document.getElementById('posePlaceholder').classList.add('hidden');
+
+            playEl.src = clipUrl;
+            playEl.loop = true;
+            playEl.muted = true;
+            playEl.classList.remove('hidden');
+            playbackTarget = 'posePlayback';
+
+            try { await playEl.play(); } catch (_) {}
+            startTrackingLoop();
+            ensurePoseLandmarkerReady();
+            showToast('촬영본 위에 스켈레톤을 실시간 접목해 재생합니다.');
+        }
+
+        async function loadMonitorVideoFile(file) {
+            if (!file) return;
+            stopCamera();
+            if (uploadedMonitorClipUrl) URL.revokeObjectURL(uploadedMonitorClipUrl);
+            uploadedMonitorClipUrl = URL.createObjectURL(file);
+
+            const playEl = document.getElementById('monitorFileVideo');
+            document.getElementById('monitorVideo').classList.add('hidden');
+            document.getElementById('monitorRoomSnapshot').classList.add('hidden');
+            document.getElementById('monitorPlaceholder').classList.add('hidden');
+
+            playEl.src = uploadedMonitorClipUrl;
+            playEl.loop = true;
+            playEl.muted = true;
+            playEl.classList.remove('hidden');
+            playbackTarget = 'monitorFile';
+
+            try { await playEl.play(); } catch (_) {}
+            resetInactivityTimer();
+            startTrackingLoop();
+            ensurePoseLandmarkerReady();
+            addLog('촬영본 영상 연결 -> 스켈레톤 접목 및 처음값 비교 시작', 'ok');
+            showToast('촬영본과 스켈레톤을 접목해 처음 입력값과 비교합니다.');
+        }
+
+        async function ensurePoseLandmarkerReady() {
+            if (poseLandmarker) return poseLandmarker;
+            if (poseModelPromise) return poseModelPromise;
+
+            poseModelPromise = (async () => {
+                showToast('스켈레톤 AI 모델을 준비하는 중...');
+                try {
+                    const visionPkg = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs');
+                    const { FilesetResolver, PoseLandmarker } = visionPkg;
+                    poseConnections = PoseLandmarker.POSE_CONNECTIONS;
+
+                    const vision = await FilesetResolver.forVisionTasks(
+                        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
+                    );
+                    const modelUrl = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+                    try {
+                        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+                            baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+                            runningMode: 'VIDEO',
+                            numPoses: 1,
+                            minPoseDetectionConfidence: 0.45,
+                            minPosePresenceConfidence: 0.45,
+                            minTrackingConfidence: 0.45
+                        });
+                    } catch (_) {
+                        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+                            baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+                            runningMode: 'VIDEO',
+                            numPoses: 1,
+                            minPoseDetectionConfidence: 0.45,
+                            minPosePresenceConfidence: 0.45,
+                            minTrackingConfidence: 0.45
+                        });
+                    }
+                    addLog('33관절 스켈레톤 모델 연동 완료', 'ok');
+                    showToast('실시간 33관절 스켈레톤이 화면에 접목되었습니다.');
+                    return poseLandmarker;
+                } catch (_) {
+                    addLog('오프라인 픽셀 움직임 분석으로 동작 중', 'warn');
+                    return null;
+                } finally {
+                    poseModelPromise = null;
+                }
+            })();
+            return poseModelPromise;
+        }
+
+        function mapCoverCoord(nx, ny, videoW, videoH, canvasW, canvasH) {
+            const videoRatio = videoW / Math.max(1, videoH);
+            const canvasRatio = canvasW / Math.max(1, canvasH);
+            let drawW = canvasW;
+            let drawH = canvasH;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            if (videoRatio > canvasRatio) {
+                drawH = canvasH;
+                drawW = canvasH * videoRatio;
+                offsetX = (canvasW - drawW) / 2;
+            } else {
+                drawW = canvasW;
+                drawH = canvasW / videoRatio;
+                offsetY = (canvasH - drawH) / 2;
+            }
+            return { x: nx * drawW + offsetX, y: ny * drawH + offsetY };
+        }
+
+        function drawSkeletonOverlayOnCanvas(canvas, video, landmarks, features) {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const cw = Math.max(200, Math.round(rect.width || 360));
+            const ch = Math.max(180, Math.round(rect.height || 240));
+            if (canvas.width !== cw) canvas.width = cw;
+            if (canvas.height !== ch) canvas.height = ch;
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, cw, ch);
+
+            if (!state.skeletonOverlayOn || !landmarks || !video || !video.videoWidth) return;
+
+            let strokeColor = '#34d399';
+            if (features && features.pose === 'sit') strokeColor = '#fbbf24';
+            if (features && features.pose === 'lie') strokeColor = '#60a5fa';
+            if (features && features.isFallDetected) strokeColor = '#f43f5e';
+
+            const mapped = landmarks.map((lm) => mapCoverCoord(lm.x, lm.y, video.videoWidth, video.videoHeight, cw, ch));
+
+            if (poseConnections) {
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                for (const conn of poseConnections) {
+                    const s = conn.start;
+                    const e = conn.end;
+                    if ((landmarks[s].visibility ?? 1) < 0.35 || (landmarks[e].visibility ?? 1) < 0.35) continue;
+                    ctx.beginPath();
+                    ctx.moveTo(mapped[s].x, mapped[s].y);
+                    ctx.lineTo(mapped[e].x, mapped[e].y);
+                    ctx.stroke();
+                }
+            }
+
+            for (let i = 0; i < mapped.length; i++) {
+                if ((landmarks[i].visibility ?? 1) < 0.35) continue;
+                ctx.fillStyle = (i === 0 || i === 23 || i === 24) ? '#ffffff' : strokeColor;
+                ctx.beginPath();
+                ctx.arc(mapped[i].x, mapped[i].y, i <= 10 ? 2.5 : 4.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function computePixelFallbackMotion(videoEl) {
+            if (!diffCanvas) {
+                diffCanvas = document.createElement('canvas');
+                diffCanvas.width = 64;
+                diffCanvas.height = 48;
+                diffCtx = diffCanvas.getContext('2d', { willReadFrequently: true });
+            }
+            diffCtx.drawImage(videoEl, 0, 0, 64, 48);
+            const data = diffCtx.getImageData(0, 0, 64, 48).data;
+            const gray = new Uint8Array(64 * 48);
+            for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                gray[j] = (data[i] * 3 + data[i + 1] * 6 + data[i + 2]) / 10;
+            }
+            let diffSum = 0;
+            if (prevFrameGray) {
+                for (let k = 0; k < gray.length; k++) {
+                    const d = Math.abs(gray[k] - prevFrameGray[k]);
+                    if (d > 14) diffSum += d;
+                }
+            }
+            prevFrameGray = gray;
+            return Math.min(0.15, (diffSum / (gray.length * 255)) * 2.2);
+        }
+
+        function extractJointKinematics(landmarks, prevLandmarks) {
+            const nose = landmarks[0];
+            const lSh = landmarks[11];
+            const rSh = landmarks[12];
+            const lHip = landmarks[23];
+            const rHip = landmarks[24];
+            const lKnee = landmarks[25];
+            const rKnee = landmarks[26];
+            const lAnkle = landmarks[27];
+            const rAnkle = landmarks[28];
+
+            const shMid = { x: (lSh.x + rSh.x) / 2, y: (lSh.y + rSh.y) / 2 };
+            const hipMid = { x: (lHip.x + rHip.x) / 2, y: (lHip.y + rHip.y) / 2 };
+            const kneeMid = { x: (lKnee.x + rKnee.x) / 2, y: (lKnee.y + rKnee.y) / 2 };
+            const ankleMid = { x: (lAnkle.x + rAnkle.x) / 2, y: (lAnkle.y + rAnkle.y) / 2 };
+
+            const torsoDx = Math.abs(shMid.x - hipMid.x);
+            const torsoDy = Math.abs(hipMid.y - shMid.y);
+            const legDy = Math.abs(ankleMid.y - hipMid.y);
+            const thighDy = Math.abs(kneeMid.y - hipMid.y);
+
+            let motionDelta = 0;
+            let upperMotion = 0;
+            let lowerMotion = 0;
+
+            if (prevLandmarks && prevLandmarks.length >= 29) {
+                const upperIdx = [0, 11, 12, 15, 16];
+                const lowerIdx = [23, 24, 25, 26, 27, 28];
+
+                let uSum = 0;
+                upperIdx.forEach((idx) => {
+                    const dx = landmarks[idx].x - prevLandmarks[idx].x;
+                    const dy = landmarks[idx].y - prevLandmarks[idx].y;
+                    uSum += Math.sqrt(dx * dx + dy * dy);
+                });
+                upperMotion = uSum / upperIdx.length;
+
+                let lSum = 0;
+                lowerIdx.forEach((idx) => {
+                    const dx = landmarks[idx].x - prevLandmarks[idx].x;
+                    const dy = landmarks[idx].y - prevLandmarks[idx].y;
+                    lSum += Math.sqrt(dx * dx + dy * dy);
+                });
+                lowerMotion = lSum / lowerIdx.length;
+
+                motionDelta = (upperMotion + lowerMotion) / 2;
+            }
+
+            let pose = 'walk';
+            const isHorizontal = torsoDx > torsoDy * 1.15 || (torsoDy < 0.12 && legDy < 0.15);
+            if (isHorizontal) pose = 'lie';
+            else if (thighDy < torsoDy * 0.55 || legDy < torsoDy * 0.95) pose = 'sit';
+            else pose = 'walk';
+
+            if (isHorizontal && hipMid.y > 0.62 && motionDelta > 0.035) {
+                fallCandidateFrames += 1;
+            } else if (!isHorizontal) {
+                fallCandidateFrames = Math.max(0, fallCandidateFrames - 1);
+            }
+
+            return {
+                source: 'joints33',
+                pose,
+                motionDelta,
+                upperMotion,
+                lowerMotion,
+                hipY: hipMid.y,
+                hipX: hipMid.x,
+                torsoRatio: torsoDy / Math.max(0.01, torsoDx),
+                isFallDetected: fallCandidateFrames >= 6,
+                joints: {
+                    nose: { x: Number(nose.x.toFixed(3)), y: Number(nose.y.toFixed(3)) },
+                    shoulder: { x: Number(shMid.x.toFixed(3)), y: Number(shMid.y.toFixed(3)) },
+                    hip: { x: Number(hipMid.x.toFixed(3)), y: Number(hipMid.y.toFixed(3)) },
+                    knee: { x: Number(kneeMid.x.toFixed(3)), y: Number(kneeMid.y.toFixed(3)) },
+                    ankle: { x: Number(ankleMid.x.toFixed(3)), y: Number(ankleMid.y.toFixed(3)) }
+                }
+            };
+        }
+
+        function getActiveVideoAndCanvasPair() {
+            if (cameraStream && cameraTarget === 'setup') {
+                return { mode: 'setup', video: document.getElementById('setupVideo'), canvas: document.getElementById('setupSkeletonCanvas') };
+            }
+            if (cameraStream && cameraTarget === 'pose') {
+                return { mode: 'pose', video: document.getElementById('poseVideo'), canvas: document.getElementById('poseSkeletonCanvas') };
+            }
+            if (playbackTarget === 'posePlayback') {
+                return { mode: 'pose', video: document.getElementById('posePlaybackVideo'), canvas: document.getElementById('poseSkeletonCanvas') };
+            }
+            if (cameraStream && cameraTarget === 'monitor') {
+                return { mode: 'monitor', video: document.getElementById('monitorVideo'), canvas: document.getElementById('monitorSkeletonCanvas') };
+            }
+            if (playbackTarget === 'monitorFile') {
+                return { mode: 'monitor', video: document.getElementById('monitorFileVideo'), canvas: document.getElementById('monitorSkeletonCanvas') };
+            }
+            return { mode: null, video: null, canvas: null };
+        }
+
+        function stopTrackingLoop() {
+            if (trackingLoopId !== null) {
+                cancelAnimationFrame(trackingLoopId);
+                trackingLoopId = null;
+            }
+            prevJointLandmarks = null;
+            prevFrameGray = null;
+            lastVideoTime = -1;
+            fallCandidateFrames = 0;
+            latestMonitorFeatures = null;
+            clearAllSkeletonCanvases();
+        }
+
+        function startTrackingLoop() {
+            stopTrackingLoop();
+
+            const step = () => {
+                const { mode, video, canvas } = getActiveVideoAndCanvasPair();
+                if (!mode || !video) return;
+
+                if (video.readyState >= 2 && video.videoWidth > 0 && video.currentTime !== lastVideoTime) {
+                    lastVideoTime = video.currentTime;
+
+                    let lms = null;
+                    let features = null;
+
+                    if (poseLandmarker) {
+                        const nowMs = Math.max(lastDetectTimestamp + 1, performance.now());
+                        lastDetectTimestamp = nowMs;
+                        try {
+                            const res = poseLandmarker.detectForVideo(video, nowMs);
+                            lms = res && res.landmarks && res.landmarks[0] ? res.landmarks[0] : null;
+                            if (lms) {
+                                features = extractJointKinematics(lms, prevJointLandmarks);
+                                prevJointLandmarks = lms.map((p) => ({ x: p.x, y: p.y }));
+                            }
+                        } catch (_) {}
+                    }
+
+                    drawSkeletonOverlayOnCanvas(canvas, video, lms, features);
+
+                    if (!features) {
+                        const pixMotion = computePixelFallbackMotion(video);
+                        if (pixMotion > 0.008) {
+                            features = {
+                                source: 'pixel',
+                                pose: 'walk',
+                                motionDelta: pixMotion,
+                                upperMotion: pixMotion,
+                                lowerMotion: pixMotion,
+                                hipY: 0.55,
+                                hipX: 0.5,
+                                torsoRatio: 1.5,
+                                isFallDetected: false,
+                                joints: null
+                            };
+                        }
+                    }
+
+                    if (mode === 'pose' && isRecordingBaseline && features) {
+                        recordedBaselineSamples.push({
+                            pose: features.pose,
+                            motionDelta: features.motionDelta,
+                            upperMotion: features.upperMotion,
+                            lowerMotion: features.lowerMotion,
+                            hipY: features.hipY,
+                            torsoRatio: features.torsoRatio
+                        });
+                        syncBaselineUI();
+                    }
+
+                    if (mode === 'monitor') {
+                        const roomName = ROOM_INFO[state.selectedRoom].name;
+                        if (features) {
+                            latestMonitorFeatures = features;
+                            const poseKo = features.isFallDetected
+                                ? '낙상 의심'
+                                : (features.pose === 'walk'
+                                    ? (features.motionDelta > 0.01 ? '움직임 감지' : '서있음')
+                                    : (features.pose === 'sit' ? '앉은 자세' : '누운 자세'));
+
+                            let diffBadge = '';
+                            if (state.initialInput) {
+                                const pct = Math.round(((features.motionDelta - state.initialInput.avgMotion) / Math.max(0.004, state.initialInput.avgMotion)) * 100);
+                                diffBadge = ' · 처음값대비 ' + (pct >= 0 ? '+' : '') + pct + '%';
+                            }
+
+                            document.getElementById('monitorPoseBadge').textContent = roomName + ' · ' + poseKo + diffBadge;
+                            document.getElementById('coordReadout').textContent =
+                                (features.source === 'joints33' ? '관절(33)' : '영상추적') +
+                                ' · 이동 ' + (features.motionDelta * 100).toFixed(1) +
+                                (features.joints ? ' · HIP(' + features.joints.hip.x.toFixed(2) + ',' + features.joints.hip.y.toFixed(2) + ')' : '');
+
+                            if (features.motionDelta > 0.01) {
+                                resetInactivityTimer();
+                            }
+
+                            if (features.isFallDetected) {
+                                const modalHidden = document.getElementById('fallAlertModal').classList.contains('hidden');
+                                if (modalHidden) {
+                                    fallCandidateFrames = 0;
+                                    triggerEmergencyCheck('fall');
+                                }
+                            } else {
+                                const nowWall = Date.now();
+                                if (nowWall - lastCompareSaveTime >= 1500) {
+                                    lastCompareSaveTime = nowWall;
+                                    recordComparisonDataPoint(features);
+                                }
+                            }
+                        } else {
+                            document.getElementById('monitorPoseBadge').textContent = roomName + ' · 탐색/정지';
+                            document.getElementById('coordReadout').textContent = '관절(33): 사람 대기중';
+                        }
+                    }
+                }
+
+                trackingLoopId = requestAnimationFrame(step);
+            };
+
+            trackingLoopId = requestAnimationFrame(step);
+        }
+
+        function recordComparisonDataPoint(features) {
+            const todayKey = formatDateKey(new Date());
+            state.dailyRecords = enforceSevenDayRetention(state.dailyRecords);
+            const rec = state.dailyRecords[todayKey];
+            if (!rec) return;
+
+            if (features.pose === 'walk') rec.walkCount += 1;
+            else if (features.pose === 'sit') rec.sitCount += 1;
+            else rec.lieCount += 1;
+
+            const n = rec.motionSamples || 0;
+            rec.avgMotion = Number((((rec.avgMotion * n) + features.motionDelta) / (n + 1)).toFixed(5));
+            rec.motionSamples = n + 1;
+
+            const init = state.initialInput;
+            let motionChangePct = 0;
+            let upperChangePct = 0;
+            let lowerChangePct = 0;
+            let matchScore = 100;
+
+            if (init) {
+                motionChangePct = Math.round(((features.motionDelta - init.avgMotion) / Math.max(0.004, init.avgMotion)) * 100);
+                upperChangePct = Math.round(((features.upperMotion - init.upperMotion) / Math.max(0.002, init.upperMotion)) * 100);
+                lowerChangePct = Math.round(((features.lowerMotion - init.lowerMotion) / Math.max(0.002, init.lowerMotion)) * 100);
+                matchScore = Math.max(15, Math.min(100, 100 - Math.round(Math.abs(motionChangePct) * 0.5)));
+            }
+
+            const compPoint = {
+                ts: new Date().toISOString(),
+                timeStr: new Date().toTimeString().slice(0, 8),
+                room: ROOM_INFO[state.selectedRoom].name,
+                pose: features.pose,
+                initialAvgMotion: init ? init.avgMotion : null,
+                currentMotion: Number(features.motionDelta.toFixed(5)),
+                motionChangePct,
+                upperChangePct,
+                lowerChangePct,
+                matchScore,
+                isOver30Change: !!init && Math.abs(motionChangePct) >= 30,
+                joints: features.joints
+            };
+
+            state.comparisonRecords.push(compPoint);
+            if (state.comparisonRecords.length > 150) {
+                state.comparisonRecords = state.comparisonRecords.slice(-150);
+            }
+
+            const dayComp = calculateBaselineComparison(rec);
+            saveState();
+            updateSavedCountBadge();
+            updateLiveComparisonStrip(dayComp, compPoint);
+            updatePhoneStepCard();
+            if (state.subTab === 'report') populateDateSelector(todayKey);
+            checkAndTrigger30PercentDeviation(rec, dayComp);
+        }
+
+        function calculateBaselineComparison(rec) {
+            const total = Math.max(1, rec.walkCount + rec.sitCount + rec.lieCount);
+            const hasData = (rec.walkCount + rec.sitCount + rec.lieCount) > 0;
+            const walkPct = hasData ? Math.round((rec.walkCount / total) * 100) : 0;
+            const sitPct = hasData ? Math.round((rec.sitCount / total) * 100) : 0;
+            const liePct = hasData ? Math.max(0, 100 - walkPct - sitPct) : 0;
+            const restPct = sitPct + liePct;
+
+            const init = state.initialInput;
+            let relativeChangePct = 0;
+            let matchScore = 0;
+
+            if (hasData && init) {
+                const motionDiffRatio = (rec.avgMotion - init.avgMotion) / Math.max(0.004, init.avgMotion);
+                const walkDiffRatio = (walkPct - init.walkPct) / Math.max(15, init.walkPct || 25);
+                relativeChangePct = Math.round(((motionDiffRatio * 0.65) + (walkDiffRatio * 0.35)) * 100);
+                const penalty = Math.round(Math.abs(relativeChangePct) * 0.45) + (rec.alertCount * 12);
+                matchScore = Math.max(25, Math.min(100, 100 - penalty));
+            } else if (hasData) {
+                matchScore = 100;
+                relativeChangePct = 0;
+            }
+
+            const absChange = Math.abs(relativeChangePct);
+            const activityText = (hasData && init) ? ((relativeChangePct >= 0 ? '+' : '') + relativeChangePct + '%') : '-';
+            const isOver30Change = hasData && !!init && absChange >= 30;
+
+            const goal = Math.max(500, Number(state.dailyStepGoal) || 4000);
+            const steps = rec.phoneSteps || 0;
+            const stepGoalPct = Math.min(150, Math.round((steps / goal) * 100));
+
+            let summary = '아직 오늘 촬영된 움직임이 없습니다. 카메라를 켜거나 촬영본을 연결하면 비교 데이터가 쌓입니다.';
+            if (hasData && !init) {
+                summary = '오늘 움직임 ' + rec.motionSamples + '건이 기록되었습니다. (2단계에서 처음 입력값을 촬영하면 비교 데이터화가 활성화됩니다)';
+            } else if (hasData && init) {
+                if (rec.alertCount > 0) {
+                    summary = '낙상 또는 무움직임 ' + rec.alertCount + '건이 감지되어 보호자 알림 절차가 실행되었습니다.';
+                } else if (isOver30Change) {
+                    summary = '처음 입력값 대비 ' + activityText + ' (30% 이상 변화)가 감지되어 보호자에게 이상 문자가 발송되었습니다.';
+                } else {
+                    summary = '처음 입력값 대비 ' + activityText + ' 변화로 정상 활동 범위입니다.';
+                }
+            }
+
+            return {
+                hasData,
+                hasInitial: !!init,
+                walkPct,
+                sitPct,
+                liePct,
+                restPct,
+                matchScore,
+                relativeChangePct,
+                absChange,
+                activityText,
+                isOver30Change,
+                alertCount: rec.alertCount,
+                phoneSteps: steps,
+                stepGoalPct,
+                summary
+            };
+        }
+
+        function checkAndTrigger30PercentDeviation(rec, comp) {
+            if (!state.autoDeviationAlert || !comp.hasInitial) return;
+            if (comp.isOver30Change && !rec.deviationSent && rec.motionSamples >= 6) {
+                rec.deviationSent = true;
+                saveState();
+                const msg = '[AI 시니어 홈케어 이상활동 알림]\n' +
+                    '처음 등록된 기준 움직임 대비 ' + comp.activityText + ' (30% 이상 변화)가 감지되었습니다.\n' +
+                    '- 현재 구역: ' + ROOM_INFO[state.selectedRoom].name + '\n' +
+                    '- 휴대폰 소지 걸음: ' + comp.phoneSteps.toLocaleString() + '보\n' +
+                    '어르신 안부 확인을 권장합니다.';
+                addLog('처음값 대비 ' + comp.activityText + ' 변화 감지 -> 이상 문자 발송', 'warn');
+                speakGuidance('처음 등록한 움직임보다 30퍼센트 이상 변하여 보호자에게 문자를 보냅니다.');
+                dispatchGuardianSms('30% 이상 활동 변화 문자', msg);
+            }
+        }
+
+        function updateLiveComparisonStrip(dayComp, latestPoint) {
+            const strip = document.getElementById('liveCompareStrip');
+            const rateEl = document.getElementById('liveMatchRate');
+            const detailEl = document.getElementById('liveCompareDetail');
+            const initEl = document.getElementById('liveMetricInitial');
+            const curEl = document.getElementById('liveMetricCurrent');
+            const diffEl = document.getElementById('liveMetricDiff');
+            const setInitBtn = document.getElementById('btnSetCurrentAsInitial');
+
+            if (strip) strip.classList.toggle('warn', dayComp.isOver30Change);
+            if (setInitBtn) setInitBtn.classList.toggle('hidden', !!state.initialInput);
+
+            const initVal = state.initialInput ? (state.initialInput.avgMotion * 100).toFixed(2) : '-';
+            const curVal = latestPoint ? (latestPoint.currentMotion * 100).toFixed(2) : '-';
+            const diffVal = (state.initialInput && latestPoint)
+                ? ((latestPoint.motionChangePct >= 0 ? '+' : '') + latestPoint.motionChangePct + '%')
+                : dayComp.activityText;
+
+            if (initEl) initEl.textContent = initVal;
+            if (curEl) curEl.textContent = curVal;
+            if (diffEl) {
+                diffEl.textContent = diffVal;
+                diffEl.style.color = dayComp.isOver30Change ? '#fde68a' : '#6ee7b7';
+            }
+
+            if (rateEl) {
+                if (!dayComp.hasInitial) {
+                    rateEl.textContent = '처음값 미등록 · 실측 ' + state.comparisonRecords.length + '건';
+                    rateEl.style.color = '#fde68a';
+                } else if (!dayComp.hasData) {
+                    rateEl.textContent = '처음값 적용됨 · 촬영 대기';
+                    rateEl.style.color = '#ffffff';
+                } else {
+                    rateEl.textContent = '일치율 ' + dayComp.matchScore + '%';
+                    rateEl.style.color = dayComp.isOver30Change ? '#fde68a' : '#ffffff';
+                }
+            }
+
+            if (detailEl) {
+                if (!dayComp.hasInitial) {
+                    detailEl.textContent = '2단계에서 촬영하거나 우측 버튼으로 현재 움직임을 처음값으로 등록하세요.';
+                } else if (dayComp.isOver30Change) {
+                    detailEl.textContent = '경고: 처음 입력값 대비 30% 이상 변화 감지! 비교 데이터가 기록되었습니다.';
+                } else {
+                    detailEl.textContent = '활동 ' + dayComp.walkPct + '% · 휴식 ' + dayComp.restPct + '% · 누적 비교 데이터 ' + state.comparisonRecords.length + '건';
+                }
+            }
+        }
+
+        function updatePhoneStepCard() {
+            const todayKey = formatDateKey(new Date());
+            const rec = state.dailyRecords[todayKey];
+            const el = document.getElementById('phoneStepReadout');
+            if (!rec || !el) return;
+            const goal = Math.max(500, Number(state.dailyStepGoal) || 4000);
+            const steps = rec.phoneSteps || 0;
+            const diff = Math.round(((steps - goal) / goal) * 100);
+            const diffStr = (diff >= 0 ? '+' : '') + diff + '%';
+            el.innerHTML = steps.toLocaleString() + '보 <span style="font-size:11.5px; font-weight:700; color:#cbd5e1;">(목표 ' + goal.toLocaleString() + '보 · ' + diffStr + ')</span>';
+        }
+
+        async function enablePhoneMotionSensor() {
+            if (motionActive) {
+                showToast('휴대폰 활동량 센서가 이미 연동되어 있습니다.');
+                return;
+            }
+            try {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    const res = await DeviceMotionEvent.requestPermission();
+                    if (res !== 'granted') {
+                        showToast('모션 센서 권한이 거부되었습니다.');
+                        return;
+                    }
+                }
+                window.addEventListener('devicemotion', (event) => {
+                    const acc = event.accelerationIncludingGravity;
+                    if (!acc) return;
+                    const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+                    const now = Date.now();
+                    if (mag > 12.2 && now - lastStepAccelTime > 450) {
+                        lastStepAccelTime = now;
+                        const todayKey = formatDateKey(new Date());
+                        const rec = state.dailyRecords[todayKey];
+                        if (rec) {
+                            rec.phoneSteps += 1;
+                            resetInactivityTimer();
+                            saveState();
+                            updatePhoneStepCard();
+                        }
+                    }
+                });
+                motionActive = true;
+                document.getElementById('btnEnableMotion').textContent = '센서 활성';
+                addLog('휴대폰 소지 모션 센서 연동 완료', 'ok');
+                showToast('휴대폰 소지 걸음 수 센서가 연동되었습니다.');
+            } catch (_) {
+                showToast('이 브라우저에서는 모션 센서를 지원하지 않습니다.');
+            }
+        }
+
+        function startInactivityWatcher() {
+            clearInterval(inactivityInterval);
+            inactivitySeconds = 0;
+            inactivityInterval = setInterval(() => {
+                if (!state.monitoring || (!cameraStream && playbackTarget !== 'monitorFile')) return;
+                const modalHidden = document.getElementById('fallAlertModal').classList.contains('hidden');
+                if (!modalHidden) return;
+
+                inactivitySeconds += 1;
+                const limit = ROOM_INFO[state.selectedRoom].inactivityLimit || 60;
+                const el = document.getElementById('inactivityReadout');
+                if (el) el.textContent = '무움직임: ' + inactivitySeconds + '/' + limit + '초';
+
+                if (inactivitySeconds >= limit) {
+                    inactivitySeconds = 0;
+                    triggerEmergencyCheck('nomotion');
+                }
+            }, 1000);
+        }
+
+        function resetInactivityTimer() {
+            inactivitySeconds = 0;
+            const limit = ROOM_INFO[state.selectedRoom].inactivityLimit || 60;
+            const el = document.getElementById('inactivityReadout');
+            if (el) el.textContent = '무움직임: 0/' + limit + '초';
+        }
+
+        function triggerEmergencyCheck(type) {
+            currentEmergencyType = type;
+            document.getElementById('headerStatusDot').classList.add('danger');
+            const roomName = ROOM_INFO[state.selectedRoom].name;
+            const todayKey = formatDateKey(new Date());
+            const rec = state.dailyRecords[todayKey];
+            if (rec) {
+                rec.alertCount += 1;
+                saveState();
+            }
+
+            if (type === 'nomotion') {
+                document.getElementById('alertBadgeType').textContent = roomName + ' 무움직임 감지 · 대상자 확인';
+                document.getElementById('alertModalHeading').textContent = roomName + '에서 움직임이 없습니다. 괜찮으신가요?';
+                speakGuidance('어르신, 움직임이 감지되지 않습니다. 괜찮으시면 화면의 괜찮아요 버튼을 눌러주세요.');
+                addLog(roomName + ' 장시간 무움직임 감지 -> 대상자 확인', 'err');
+            } else {
+                document.getElementById('alertBadgeType').textContent = roomName + ' 낙상 감지 · 대상자 확인';
+                document.getElementById('alertModalHeading').textContent = '낙상이 감지되었습니다. 괜찮으신가요?';
+                speakGuidance('어르신, 넘어짐이 감지되었습니다. 괜찮으시면 화면의 괜찮아요 버튼을 눌러주세요.');
+                addLog(roomName + ' 낙상 의심 감지 -> 대상자 확인', 'err');
+            }
+
+            fallSec = 15;
+            document.getElementById('fallCountdownSec').textContent = String(fallSec);
+            document.getElementById('fallAlertModal').classList.remove('hidden');
+
+            clearInterval(fallTimer);
+            fallTimer = setInterval(() => {
+                fallSec -= 1;
+                document.getElementById('fallCountdownSec').textContent = String(Math.max(0, fallSec));
+                if (fallSec <= 0) {
+                    clearInterval(fallTimer);
+                    sendEmergencyGuardianAlertNow();
+                }
+            }, 1000);
+        }
+
+        function dismissFallAsSafe(reason) {
+            clearInterval(fallTimer);
+            document.getElementById('fallAlertModal').classList.add('hidden');
+            document.getElementById('headerStatusDot').classList.remove('danger');
+            resetInactivityTimer();
+            fallCandidateFrames = 0;
+            addLog('대상자 확인 완료 (' + reason + ') -> 알림 취소', 'ok');
+            showToast('대상자 안전이 확인되었습니다.');
+        }
+
+        function sendEmergencyGuardianAlertNow() {
+            clearInterval(fallTimer);
+            document.getElementById('fallAlertModal').classList.add('hidden');
+            const roomName = ROOM_INFO[state.selectedRoom].name;
+            const label = currentEmergencyType === 'nomotion' ? roomName + ' 무움직임 감지(미응답)' : roomName + ' 낙상 감지(미응답)';
+            const msg = '[긴급 AI 홈케어 알림]\n' +
+                label + ' 상태가 확인되었습니다.\n' +
+                '대상자 응답이 없어 즉시 보호자님께 알려드립니다. 지금 바로 확인해 주세요.';
+            dispatchGuardianSms(label + ' 즉시 알림', msg);
+        }
+
+        function renderComparisonTable() {
+            const tbody = document.getElementById('compTableBody');
+            const cntEl = document.getElementById('compTableCount');
+            if (!tbody) return;
+            const list = (state.comparisonRecords || []).slice().reverse().slice(0, 20);
+            if (cntEl) cntEl.textContent = (state.comparisonRecords || []).length + '건';
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">저장된 비교 데이터가 없습니다.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            list.forEach((item) => {
+                const tr = document.createElement('tr');
+                const poseKo = item.pose === 'walk' ? '보행' : (item.pose === 'sit' ? '착석' : '누움');
+                const initTxt = item.initialAvgMotion !== null ? (item.initialAvgMotion * 100).toFixed(2) : '-';
+                const curTxt = (item.currentMotion * 100).toFixed(2);
+                const chgTxt = item.initialAvgMotion !== null ? ((item.motionChangePct >= 0 ? '+' : '') + item.motionChangePct + '%') : '-';
+
+                [
+                    item.timeStr || item.ts.slice(11, 19),
+                    item.room + '·' + poseKo,
+                    initTxt,
+                    curTxt,
+                    chgTxt,
+                    item.matchScore + '%'
+                ].forEach((val, idx) => {
+                    const td = document.createElement('td');
+                    td.textContent = val;
+                    if (idx === 4 && item.isOver30Change) {
+                        td.style.color = '#e11d48';
+                        td.style.fontWeight = '900';
+                    }
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function populateDateSelector(preferredKey) {
+            const sel = document.getElementById('dateSelector');
+            if (!sel) return;
+            const keys = Object.keys(state.dailyRecords).sort().reverse();
+            const currentVal = preferredKey || sel.value || keys[0];
+
+            sel.innerHTML = keys.map((k, idx) => {
+                const rec = state.dailyRecords[k];
+                const tag = idx === 0 ? ' (오늘)' : '';
+                return '<option value="' + k + '">' + k + ' (' + rec.dayName + ')' + tag + ' · 실측 ' + (rec.motionSamples || 0) + '건 / ' + (rec.phoneSteps || 0).toLocaleString() + '보</option>';
+            }).join('');
+
+            if (keys.includes(currentVal)) sel.value = currentVal;
+            renderSelectedDateReport(sel.value);
+            renderComparisonTable();
+        }
+
+        function renderSelectedDateReport(dateKey) {
+            const rec = state.dailyRecords[dateKey];
+            if (!rec) return;
+            const comp = calculateBaselineComparison(rec);
+            const todayKey = formatDateKey(new Date());
+
+            document.getElementById('selectedDateBadge').textContent = dateKey === todayKey ? dateKey + ' (오늘)' : dateKey;
+            document.getElementById('repMatchScore').textContent = comp.hasData && comp.hasInitial ? comp.matchScore + '%' : '-';
+            document.getElementById('repActivityDiff').textContent = comp.activityText;
+            document.getElementById('repPhoneSteps').textContent = comp.phoneSteps.toLocaleString() + '보';
+            document.getElementById('repInitWalkLbl').textContent = state.initialInput ? String(state.initialInput.walkPct) : '0';
+
+            document.getElementById('repWalkPct').textContent = comp.walkPct + '%';
+            document.getElementById('repWalkBar').style.width = comp.walkPct + '%';
+
+            const barStepWidth = Math.min(100, comp.stepGoalPct);
+            document.getElementById('repStepGoalPct').textContent = comp.stepGoalPct + '% (' + comp.phoneSteps.toLocaleString() + '보)';
+            document.getElementById('repStepGoalBar').style.width = barStepWidth + '%';
+
+            document.getElementById('repRestPct').textContent = comp.restPct + '%';
+            document.getElementById('repRestBar').style.width = comp.restPct + '%';
+            document.getElementById('repSummaryNote').textContent = comp.summary;
+
+            const keys = Object.keys(state.dailyRecords);
+            const totalSteps = keys.reduce((acc, k) => acc + (state.dailyRecords[k].phoneSteps || 0), 0);
+            const avgSteps = Math.round(totalSteps / Math.max(1, keys.length));
+            document.getElementById('weeklyStepTotalInfo').textContent =
+                '최근 7일 휴대폰 소지 총 걸음: ' + totalSteps.toLocaleString() + '보 (일평균 ' + avgSteps.toLocaleString() + '보)';
+
+            const dayName = DAY_NAMES[Number(state.weeklySendDay) || 0];
+            document.getElementById('weeklyScheduleInfo').textContent = '매주 ' + dayName + ' 자동 발송';
+            document.getElementById('weeklyTargetInfo').textContent = '수신 번호: ' + state.guardianName + ' · ' + state.guardianPhone;
+            document.getElementById('lastSentInfo').textContent = state.lastWeeklySentDate
+                ? '최근 발송 완료: ' + state.lastWeeklySentDate
+                : '최근 발송 이력: 지정 요일 도래 시 자동 발송';
+        }
+
+        function exportComparisonJson() {
+            if (!state.comparisonRecords || state.comparisonRecords.length === 0) {
+                showToast('저장된 비교 데이터가 아직 없습니다.');
+                return;
+            }
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                initialInput: state.initialInput,
+                recordCount: state.comparisonRecords.length,
+                comparisonRecords: state.comparisonRecords
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'skeleton-comparison-' + formatDateKey(new Date()) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('비교 데이터 ' + state.comparisonRecords.length + '건을 JSON으로 저장했습니다.');
+        }
+
+        function exportComparisonCsv() {
+            if (!state.comparisonRecords || state.comparisonRecords.length === 0) {
+                showToast('저장된 비교 데이터가 아직 없습니다.');
+                return;
+            }
+            const header = ['timestamp', 'room', 'pose', 'initialAvgMotion', 'currentMotion', 'motionChangePct', 'upperChangePct', 'lowerChangePct', 'matchScore', 'isOver30Change'];
+            const rows = state.comparisonRecords.map((r) => [
+                r.ts,
+                r.room,
+                r.pose,
+                r.initialAvgMotion !== null ? r.initialAvgMotion : '',
+                r.currentMotion,
+                r.motionChangePct,
+                r.upperChangePct,
+                r.lowerChangePct,
+                r.matchScore,
+                r.isOver30Change
+            ].join(','));
+            const csv = '\uFEFF' + header.join(',') + '\n' + rows.join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'skeleton-comparison-' + formatDateKey(new Date()) + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('비교 데이터 ' + state.comparisonRecords.length + '건을 CSV(엑셀)로 저장했습니다.');
+        }
+
+        function buildWeeklyReportText() {
+            const keys = Object.keys(state.dailyRecords).sort();
+            let totalSteps = 0;
+            let totalAlerts = 0;
+
+            const lines = keys.map((k) => {
+                const r = state.dailyRecords[k];
+                const c = calculateBaselineComparison(r);
+                totalSteps += c.phoneSteps;
+                totalAlerts += c.alertCount;
+                return '- ' + k.slice(5) + '(' + r.dayName.slice(0, 1) + '): 변화 ' + c.activityText + ', 실측 ' + (r.motionSamples || 0) + '건, 휴대폰 ' + c.phoneSteps.toLocaleString() + '보';
+            });
+
+            return '[AI 시니어 홈케어 주간 비교·활동량 리포트]\n' +
+                '기간: ' + keys[0] + ' ~ ' + keys[keys.length - 1] + '\n' +
+                '주의·낙상: ' + totalAlerts + '건 / 휴대폰 총 걸음: ' + totalSteps.toLocaleString() + '보\n' +
+                lines.join('\n');
+        }
+
+        function sendWeeklyReportToGuardian(isAuto) {
+            const todayKey = formatDateKey(new Date());
+            const reportText = buildWeeklyReportText();
+            state.lastWeeklySentDate = todayKey + (isAuto ? ' (주간 자동 발송)' : ' (수동 즉시 발송)');
+            saveState();
+            populateDateSelector();
+
+            addLog('주간 비교·활동량 리포트 발송 -> ' + state.guardianName + ' (' + state.guardianPhone + ')', 'ok');
+            showToast(state.guardianPhone + ' 번호로 주간 리포트를 전송합니다.');
+
+            if (!isAuto && state.guardianPhone) {
+                try {
+                    const cleanPhone = state.guardianPhone.replace(/[^0-9+]/g, '');
+                    if (cleanPhone) {
+                        window.location.href = 'sms:' + cleanPhone + '?body=' + encodeURIComponent(reportText);
+                    }
+                } catch (_) {}
+            }
+        }
+
+        function checkAutoWeeklySchedule() {
+            const now = new Date();
+            const todayKey = formatDateKey(now);
+            const targetDay = Number(state.weeklySendDay) || 0;
+            if (now.getDay() === targetDay && !state.lastWeeklySentDate.startsWith(todayKey)) {
+                sendWeeklyReportToGuardian(true);
+            }
+        }
+
+        function stopPlaybackVideos() {
+            playbackTarget = null;
+            ['posePlaybackVideo', 'monitorFileVideo'].forEach((id) => {
+                const v = document.getElementById(id);
+                if (v) {
+                    try { v.pause(); } catch (_) {}
+                    v.classList.add('hidden');
+                }
+            });
+        }
+
+        function stopCamera() {
+            stopTrackingLoop();
+            stopPlaybackVideos();
+            if (isRecordingBaseline) {
+                isRecordingBaseline = false;
+                clearInterval(captureElapsedTimer);
+                document.getElementById('btnStartMotionCapture').classList.remove('hidden');
+                document.getElementById('btnStopMotionCapture').classList.add('hidden');
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((track) => {
+                    try { track.stop(); } catch (_) {}
+                });
+                cameraStream = null;
+            }
+            cameraTarget = null;
+
+            ['setupVideo', 'poseVideo', 'monitorVideo'].forEach((id) => {
+                const v = document.getElementById(id);
+                if (v) {
+                    try { v.pause(); } catch (_) {}
+                    v.srcObject = null;
+                    v.classList.add('hidden');
+                }
+            });
+            ['btnSetupCamToggle', 'btnPoseCamToggle', 'btnMonitorCamToggle'].forEach((id) => {
+                const b = document.getElementById(id);
+                if (b) b.textContent = '카메라 켜기';
+            });
+            ['btnSetupFlipCam', 'btnPoseFlipCam', 'btnMonitorFlipCam'].forEach((id) => {
+                const b = document.getElementById(id);
+                if (b) b.classList.add('hidden');
+            });
+
+            const monBadge = document.getElementById('monitorPoseBadge');
+            if (monBadge) monBadge.textContent = '대기: 카메라 꺼짐';
+            const coord = document.getElementById('coordReadout');
+            if (coord) coord.textContent = '관절(33): 대기중';
+
+            syncRoomUI();
+            syncBaselineUI();
+        }
+
+        function getUserMediaWithTimeout(constraints, ms) {
+            return new Promise((resolve, reject) => {
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        reject(new Error('TimeoutError'));
+                    }
+                }, ms || 6000);
+
+                navigator.mediaDevices.getUserMedia(constraints).then(
+                    (stream) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            resolve(stream);
+                        } else {
+                            stream.getTracks().forEach((t) => t.stop());
+                        }
+                    },
+                    (err) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            reject(err);
+                        }
+                    }
+                );
+            });
+        }
+
+        async function toggleRealCamera(target, forceRestart) {
+            if (cameraBusy) {
+                showToast('카메라 연결을 정리 중입니다...');
+                return;
+            }
+            cameraBusy = true;
+
+            try {
+                if (!forceRestart && cameraStream && cameraTarget === target) {
+                    stopCamera();
+                    showToast('카메라를 껐습니다.');
+                    return;
+                }
+
+                showToast('카메라 연결 시도 중...');
+                stopCamera();
+                await new Promise((r) => setTimeout(r, 120));
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showToast('직접 카메라 연동이 차단된 환경입니다. [촬영본 불러오기/기본카메라] 버튼을 이용해 주세요.');
+                    return;
+                }
+
+                const preferredFacing = state.facingMode || (target === 'pose' ? 'user' : 'environment');
+                const attempts = [
+                    { video: { facingMode: { ideal: preferredFacing }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+                    { video: { facingMode: { ideal: preferredFacing === 'user' ? 'environment' : 'user' } }, audio: false },
+                    { video: true, audio: false }
+                ];
+
+                let stream = null;
+                let lastErr = null;
+                for (const opt of attempts) {
+                    try {
+                        stream = await getUserMediaWithTimeout(opt, 6000);
+                        if (stream && stream.getVideoTracks().length > 0) break;
+                    } catch (e) {
+                        lastErr = e;
+                    }
+                }
+
+                if (!stream) {
+                    const errName = (lastErr && (lastErr.name || lastErr.message)) || 'UnknownError';
+                    if (errName === 'NotAllowedError' || errName === 'SecurityError') {
+                        showToast('카메라 권한/HTTPS 제한: [촬영본 연결/기본카메라] 버튼을 사용하면 바로 촬영·적용됩니다.');
+                    } else {
+                        showToast('카메라 연결 실패 (' + errName + ') - 파일 촬영 버튼을 이용하실 수 있습니다.');
+                    }
+                    addLog('카메라 연결 실패 (' + errName + ')', 'err');
+                    return;
+                }
+
+                cameraStream = stream;
+                cameraTarget = target;
+
+                const videoId = target === 'setup' ? 'setupVideo' : (target === 'pose' ? 'poseVideo' : 'monitorVideo');
+                const btnId = target === 'setup' ? 'btnSetupCamToggle' : (target === 'pose' ? 'btnPoseCamToggle' : 'btnMonitorCamToggle');
+                const flipId = target === 'setup' ? 'btnSetupFlipCam' : (target === 'pose' ? 'btnPoseFlipCam' : 'btnMonitorFlipCam');
+                const videoEl = document.getElementById(videoId);
+                const btnEl = document.getElementById(btnId);
+                const flipEl = document.getElementById(flipId);
+
+                if (videoEl) {
+                    videoEl.srcObject = null;
+                    videoEl.setAttribute('playsinline', '');
+                    videoEl.setAttribute('webkit-playsinline', '');
+                    videoEl.muted = true;
+                    videoEl.srcObject = stream;
+                    videoEl.classList.remove('hidden');
+                    try { await videoEl.play(); } catch (_) {}
+                }
+                if (btnEl) btnEl.textContent = '카메라 끄기';
+                if (flipEl) flipEl.classList.remove('hidden');
+
+                if (target === 'setup') {
+                    document.getElementById('setupSnapshotPreview').classList.add('hidden');
+                    document.getElementById('setupPlaceholder').classList.add('hidden');
+                } else if (target === 'pose') {
+                    document.getElementById('posePlaybackVideo').classList.add('hidden');
+                    document.getElementById('poseBaselineThumb').classList.add('hidden');
+                    document.getElementById('posePlaceholder').classList.add('hidden');
+                } else if (target === 'monitor') {
+                    document.getElementById('monitorFileVideo').classList.add('hidden');
+                    document.getElementById('monitorRoomSnapshot').classList.add('hidden');
+                    document.getElementById('monitorPlaceholder').classList.add('hidden');
+                }
+
+                resetInactivityTimer();
+                addLog('실시간 카메라 연동 완료 (' + (preferredFacing === 'user' ? '전면' : '후면') + ')', 'ok');
+
+                startTrackingLoop();
+                ensurePoseLandmarkerReady();
+            } finally {
+                cameraBusy = false;
+            }
+        }
+
+        function flipActiveCamera(target) {
+            state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+            saveState();
+            toggleRealCamera(target, true);
+        }
+
+        function updateDockUI() {
+            const btn = document.getElementById('dockStatusBtn');
+            if (!btn) return;
+            if (state.docked) {
+                btn.className = 'pill-btn docked';
+                btn.textContent = '거치대(100) 도킹·충전 중 (' + state.battery + '%)';
+            } else {
+                btn.className = 'pill-btn undocked';
+                btn.textContent = '무충전 독립 동작 중 (' + state.battery + '%)';
+            }
+        }
+
+        function syncSettingButtonsUI() {
+            const vBtn = document.getElementById('voiceGuideToggleBtn');
+            if (vBtn) {
+                vBtn.textContent = state.voiceGuide ? '켜짐' : '꺼짐';
+                vBtn.classList.toggle('off', !state.voiceGuide);
+            }
+            const aBtn = document.getElementById('autoDeviationAlertBtn');
+            if (aBtn) {
+                aBtn.textContent = state.autoDeviationAlert ? '켜짐' : '꺼짐';
+                aBtn.classList.toggle('off', !state.autoDeviationAlert);
+            }
+        }
+
+        function toggleSetting(key) {
+            state[key] = !state[key];
+            saveState();
+            syncSettingButtonsUI();
+            showToast(state[key] ? '켜짐' : '꺼짐');
+        }
+
+        function toggleDockStatus() {
+            state.docked = !state.docked;
+            saveState();
+            updateDockUI();
+            showToast(state.docked ? '거치대에 도킹되었습니다.' : '거치대에서 분리되었습니다.');
+        }
+
+        function goToStep(n) {
+            stopCamera();
+            clearInterval(inactivityInterval);
+            state.step = n;
+            state.monitoring = false;
+            document.getElementById('headerStatusDot').classList.remove('danger');
+            saveState();
+
+            document.getElementById('step1Screen').classList.toggle('hidden', n !== 1);
+            document.getElementById('step2Screen').classList.toggle('hidden', n !== 2);
+            document.getElementById('step3Screen').classList.toggle('hidden', n !== 3);
+            document.getElementById('monitorScreen').classList.add('hidden');
+            document.getElementById('reconfigureBtn').classList.add('hidden');
+            document.getElementById('headerTitle').textContent = '카메라·스켈레톤 세팅 · ' + n + '/3';
+
+            syncRoomUI();
+            syncBaselineUI();
+            syncSkeletonOverlayButtons();
+            if (n === 3) {
+                document.getElementById('sleepStart').value = state.sleepStart || '22:00';
+                document.getElementById('wakeUpTime').value = state.wakeUpTime || '07:00';
+                document.getElementById('guardianName').value = state.guardianName;
+                document.getElementById('guardianPhone').value = state.guardianPhone;
+                document.getElementById('weeklySendDay').value = String(state.weeklySendDay);
+                document.getElementById('dailyStepGoal').value = String(state.dailyStepGoal || 4000);
+                syncSettingButtonsUI();
+            }
+        }
+
+        function completeSetupAndMonitor() {
+            stopCamera();
+            state.sleepStart = document.getElementById('sleepStart').value || '22:00';
+            state.wakeUpTime = document.getElementById('wakeUpTime').value || '07:00';
+            state.guardianName = document.getElementById('guardianName').value || '보호자 (가족)';
+            state.guardianPhone = document.getElementById('guardianPhone').value || '010-0000-0000';
+            state.weeklySendDay = Number(document.getElementById('weeklySendDay').value) || 0;
+            state.dailyStepGoal = Math.max(500, Number(document.getElementById('dailyStepGoal').value) || 4000);
+            state.monitoring = true;
+            saveState();
+            enterMonitoringView();
+            addLog('카메라·스켈레톤 비교 모니터링 시작', 'ok');
+            showToast('카메라 촬영본과 스켈레톤을 접목해 처음 입력값과 비교합니다.');
+        }
+
+        function enterMonitoringView() {
+            document.getElementById('step1Screen').classList.add('hidden');
+            document.getElementById('step2Screen').classList.add('hidden');
+            document.getElementById('step3Screen').classList.add('hidden');
+            document.getElementById('monitorScreen').classList.remove('hidden');
+            document.getElementById('reconfigureBtn').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = '카메라·스켈레톤 실시간 비교';
+
+            updateDockUI();
+            syncRoomUI();
+            syncSkeletonOverlayButtons();
+            updatePhoneStepCard();
+            updateSavedCountBadge();
+            const todayRec = state.dailyRecords[formatDateKey(new Date())];
+            const lastPt = state.comparisonRecords.length ? state.comparisonRecords[state.comparisonRecords.length - 1] : null;
+            if (todayRec) updateLiveComparisonStrip(calculateBaselineComparison(todayRec), lastPt);
+            populateDateSelector();
+            switchMonitorTab(state.subTab || 'monitor');
+            startInactivityWatcher();
+            checkAutoWeeklySchedule();
+        }
+
+        function restartSetup() {
+            clearInterval(fallTimer);
+            clearInterval(inactivityInterval);
+            document.getElementById('fallAlertModal').classList.add('hidden');
+            goToStep(1);
+        }
+
+        function switchMonitorTab(tab) {
+            state.subTab = tab;
+            saveState();
+            document.getElementById('subTabMonitor').classList.toggle('active', tab === 'monitor');
+            document.getElementById('subTabReport').classList.toggle('active', tab === 'report');
+            document.getElementById('subTabChat').classList.toggle('active', tab === 'chat');
+
+            document.getElementById('monitorTabContent').classList.toggle('hidden', tab !== 'monitor');
+            document.getElementById('reportTabContent').classList.toggle('hidden', tab !== 'report');
+            document.getElementById('chatTabContent').classList.toggle('hidden', tab !== 'chat');
+
+            if (tab === 'report') populateDateSelector();
+        }
+
+        function clearEventLogs() {
+            state.logs = [];
+            saveState();
+            renderLogs();
+        }
+
+        function sendQuickChat(txt) {
+            document.getElementById('chatInput').value = txt;
+            sendChatMessage();
+        }
+
+        function sendChatMessage() {
+            const inp = document.getElementById('chatInput');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            inp.value = '';
+            resetInactivityTimer();
+            const stream = document.getElementById('chatStream');
+
+            const uRow = document.createElement('div');
+            uRow.className = 'bubble-row-user';
+            const uBubble = document.createElement('div');
+            uBubble.className = 'bubble-user';
+            uBubble.textContent = txt;
+            uRow.appendChild(uBubble);
+            stream.appendChild(uRow);
+
+            const aRow = document.createElement('div');
+            aRow.className = 'bubble-row-ai';
+            const avatar = document.createElement('div');
+            avatar.className = 'ai-avatar';
+            avatar.textContent = 'AI';
+            const aBubble = document.createElement('div');
+            aBubble.className = 'bubble-ai';
+            aBubble.textContent = '"' + txt + '" 말씀 확인했습니다. 어르신 촬영 화면과 처음 입력된 움직임 기준을 계속 비교하고 있습니다.';
+            aRow.appendChild(avatar);
+            aRow.appendChild(aBubble);
+            stream.appendChild(aRow);
+
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function recoverFromSafeMode(reset) {
+            document.getElementById('safeRecoveryOverlay').classList.add('hidden');
+            if (reset) {
+                localStorage.removeItem(STORAGE_KEY);
+                state = loadState();
+                goToStep(1);
+            } else if (state.monitoring) {
+                enterMonitoringView();
+            } else {
+                goToStep(state.step);
+            }
+            showToast('복구 완료');
+        }
+
+        function bindAllEvents() {
+            const onClick = (id, fn) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('click', fn);
+            };
+
+            onClick('topWeeklyBtn', () => {
+                if (!state.monitoring) completeSetupAndMonitor();
+                switchMonitorTab('report');
+            });
+
+            onClick('topRecoveryBtn', () => document.getElementById('safeRecoveryOverlay').classList.remove('hidden'));
+            onClick('btnCloseRecoveryModal', () => document.getElementById('safeRecoveryOverlay').classList.add('hidden'));
+            onClick('btnRecoverKeep', () => recoverFromSafeMode(false));
+            onClick('btnRecoverReset', () => recoverFromSafeMode(true));
+
+            onClick('reconfigureBtn', restartSetup);
+            onClick('btnSetupCamToggle', () => toggleRealCamera('setup', false));
+            onClick('btnPoseCamToggle', () => toggleRealCamera('pose', false));
+            onClick('btnMonitorCamToggle', () => toggleRealCamera('monitor', false));
+
+            onClick('btnSetupFlipCam', () => flipActiveCamera('setup'));
+            onClick('btnPoseFlipCam', () => flipActiveCamera('pose'));
+            onClick('btnMonitorFlipCam', () => flipActiveCamera('monitor'));
+
+            onClick('btnSetupFullscreen', () => toggleBoxFullscreen('setupCameraBox', 'btnSetupFullscreen'));
+            onClick('btnPoseFullscreen', () => toggleBoxFullscreen('poseCameraBox', 'btnPoseFullscreen'));
+            onClick('btnMonitorFullscreen', () => toggleBoxFullscreen('monitorCameraBox', 'btnMonitorFullscreen'));
+
+            onClick('btnPoseSkeletonToggle', toggleSkeletonOverlay);
+            onClick('btnMonitorSkeletonToggle', toggleSkeletonOverlay);
+            onClick('btnSetCurrentAsInitial', setCurrentMonitorAsInitial);
+
+            onClick('roomSelectLiving', () => selectRoom('living'));
+            onClick('roomSelectBedroom', () => selectRoom('bedroom'));
+            onClick('roomSelectBathroom', () => selectRoom('bathroom'));
+            onClick('roomSelectKitchen', () => selectRoom('kitchen'));
+            onClick('btnCaptureRoom', captureCurrentRoom);
+
+            const setupFileInput = document.getElementById('setupFileInput');
+            onClick('btnUploadRoomFile', () => setupFileInput && setupFileInput.click());
+            if (setupFileInput) setupFileInput.addEventListener('change', (e) => handleRoomFileUpload(e.target.files[0]));
+
+            const poseFileInput = document.getElementById('poseFileInput');
+            onClick('btnUploadPoseVideo', () => poseFileInput && poseFileInput.click());
+            if (poseFileInput) poseFileInput.addEventListener('change', (e) => loadPoseVideoFile(e.target.files[0]));
+
+            const monitorFileInput = document.getElementById('monitorFileInput');
+            onClick('btnMonitorUploadVideo', () => monitorFileInput && monitorFileInput.click());
+            if (monitorFileInput) monitorFileInput.addEventListener('change', (e) => loadMonitorVideoFile(e.target.files[0]));
+
+            onClick('monRoomLiving', () => selectRoom('living'));
+            onClick('monRoomBedroom', () => selectRoom('bedroom'));
+            onClick('monRoomBathroom', () => selectRoom('bathroom'));
+            onClick('monRoomKitchen', () => selectRoom('kitchen'));
+
+            onClick('btnNextToStep2', () => goToStep(2));
+            onClick('btnBackToStep1', () => goToStep(1));
+            onClick('btnNextToStep3', () => goToStep(3));
+            onClick('btnBackToStep2', () => goToStep(2));
+
+            onClick('btnStartMotionCapture', startBaselineMotionCapture);
+            onClick('btnStopMotionCapture', stopBaselineMotionCapture);
+            onClick('btnReplayCapturedMotion', replayCapturedMotionClip);
+
+            onClick('voiceGuideToggleBtn', () => toggleSetting('voiceGuide'));
+            onClick('autoDeviationAlertBtn', () => toggleSetting('autoDeviationAlert'));
+            onClick('btnCompleteSetup', completeSetupAndMonitor);
+
+            onClick('dockStatusBtn', toggleDockStatus);
+            onClick('subTabMonitor', () => switchMonitorTab('monitor'));
+            onClick('subTabReport', () => switchMonitorTab('report'));
+            onClick('subTabChat', () => switchMonitorTab('chat'));
+
+            onClick('btnEnableMotion', enablePhoneMotionSensor);
+            onClick('btnExportCsv', exportComparisonCsv);
+            onClick('btnExportSkeleton', exportComparisonJson);
+            onClick('btnClearLogs', clearEventLogs);
+
+            const dateSel = document.getElementById('dateSelector');
+            if (dateSel) {
+                dateSel.addEventListener('change', (e) => renderSelectedDateReport(e.target.value));
+            }
+            onClick('btnSendWeeklyNow', () => sendWeeklyReportToGuardian(false));
+
+            onClick('chipWeather', () => sendQuickChat('오늘 날씨 어때요?'));
+            onClick('chipMed', () => sendQuickChat('약 먹을 시간 알려줘'));
+            onClick('chipGuardian', () => sendQuickChat('보호자에게 연락해줘'));
+            onClick('btnSendChat', sendChatMessage);
+
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') sendChatMessage();
+                });
+            }
+
+            onClick('btnFallSafe', () => dismissFallAsSafe('대상자 버튼 응답'));
+            onClick('btnFallNow', sendEmergencyGuardianAlertNow);
+        }
+
+        function initApp() {
+            bindAllEvents();
+            updateDockUI();
+            syncSettingButtonsUI();
+            syncRoomUI();
+            syncBaselineUI();
+            syncSkeletonOverlayButtons();
+            if (state.monitoring) {
+                enterMonitoringView();
+            } else {
+                goToStep(state.step || 1);
+            }
+            renderLogs();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
+```
